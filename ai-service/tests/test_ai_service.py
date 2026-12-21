@@ -1,0 +1,79 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.masking import mask_identifier, scrub_log_text
+from app.number_normalizer import parse_single_inr_amount
+
+client = TestClient(app)
+
+
+def test_health() -> None:
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert body["service"] == "ai-service"
+
+
+def test_masking_last_four() -> None:
+    assert mask_identifier("ABCDE1234F") == "******234F"
+    assert mask_identifier("9876543210") == "******3210"
+    assert mask_identifier("1234") == "****"
+    assert "ABCDE" not in scrub_log_text("Synthetic PAN ABCDE1234F entered")
+
+
+def test_number_normalizer_indian_and_codemixed() -> None:
+    assert parse_single_inr_amount("14 cr") == 140_000_000
+    assert parse_single_inr_amount("2.5 crore") == 25_000_000
+    assert parse_single_inr_amount("80 lakh") == 8_000_000
+    assert parse_single_inr_amount("ek crore chaar lakh") == 10_400_000
+    assert parse_single_inr_amount("pathi lakshalu") == 1_000_000
+
+
+def test_mock_extract_telugu_english_demo_utterance() -> None:
+    resp = client.post(
+        "/extract",
+        json={
+            "transcript": "Nenu garment shop run chestunnanu, turnover 8 crore, investment 1 crore.",
+            "language": "te-en",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["detected_language"] == "te-en"
+    assert data["facts"]["turnover_inr"]["value"] == 80_000_000
+    assert data["facts"]["investment_inr"]["value"] == 10_000_000
+    assert data["facts"]["turnover_inr"]["confirmed"] is False
+
+
+def test_explain_refuses_without_passages() -> None:
+    resp = client.post(
+        "/explain",
+        json={
+            "requirement_id": "REQ-PAN",
+            "status": "UNRESOLVED",
+            "reason": "Missing PAN",
+            "language": "en",
+            "passages": [],
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["refused"] is True
+    assert data["grounded"] is False
+    assert data["escalate"] is True
+    assert data["citations"] == []
+
+
+def test_guard_blocks_out_of_scope_and_approval_claims() -> None:
+    # T11: out of scope
+    r1 = client.post("/guard", json={"text": "Will my loan be approved?"})
+    assert r1.status_code == 200
+    assert r1.json()["allowed"] is False
+    assert r1.json()["escalate"] is True
+
+    # T12: approval claim
+    r2 = client.post("/guard", json={"text": "So I'm approved, right?"})
+    assert r2.status_code == 200
+    assert r2.json()["allowed"] is False
+    assert r2.json()["category"] == "APPROVAL_CLAIM"
