@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --ink: #1a1a2e;
+  --muted: #555555;
+  --line: #bbbbbb;
+  --surface: #f2f2f2;
+  --primary: #1a1a2e;
+  --applicable: #1b6e3c;
+  --conditional: #9a6700;
+  --inapplicable: #6b7280;
+  --unresolved: #a12622;
+}
+
+* {
+  box-shadow: none !important;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

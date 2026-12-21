@@ -1,0 +1,11 @@
+{
+  "name": "Udyam Navigator",
+  "short_name": "UdyamNav",
+  "description": "Voice-first guidance tool for Udyam registration (mock draft only, not an approval).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1A1A2E",
+  "lang": "en-IN",
+  "icons": []
+}
