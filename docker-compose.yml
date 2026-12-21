@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: udyam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-udyam_navigator}
+      POSTGRES_USER: ${POSTGRES_USER:-udyam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-udyam_local_dev_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-udyam} -d ${POSTGRES_DB:-udyam_navigator}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: udyam-ai-service
+    restart: unless-stopped
+    environment:
+      AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-mock}
+      ASR_PROVIDER: ${ASR_PROVIDER:-mock}
+      TTS_PROVIDER: ${TTS_PROVIDER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_EXTRACTION_MODEL: ${LLM_EXTRACTION_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
+      LLM_EXPLANATION_MODEL: ${LLM_EXPLANATION_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
+      LLM_GUARD_MODEL: ${LLM_GUARD_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
+      PG_DSN: postgresql://${POSTGRES_USER:-udyam}:${POSTGRES_PASSWORD:-udyam_local_dev_change_me}@postgres:5432/${POSTGRES_DB:-udyam_navigator}
+      CORPUS_DIR: /app/corpus
+    volumes:
+      - ./corpus:/app/corpus:ro
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  core-api:
+    build:
+      context: ./core-api
+      dockerfile: Dockerfile
+    container_name: udyam-core-api
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: ${CORE_API_PORT:-8080}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-udyam_navigator}
+      DATABASE_USERNAME: ${POSTGRES_USER:-udyam}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-udyam_local_dev_change_me}
+      AI_SERVICE_URL: http://ai-service:8000
+      RULES_DIR: /app/rules
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    volumes:
+      - ./rules:/app/rules:ro
+    ports:
+      - "${CORE_API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: udyam-web
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+      VITE_DEFAULT_LANGUAGE: ${VITE_DEFAULT_LANGUAGE:-en}
+      VITE_ENABLE_TTS: ${VITE_ENABLE_TTS:-true}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - core-api
+
+volumes:
+  pgdata:
