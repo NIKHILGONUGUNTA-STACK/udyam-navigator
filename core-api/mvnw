@@ -1,0 +1,8 @@
+#!/bin/sh
+# POSIX wrapper script for core-api (used in CI / Docker / Linux / macOS).
+set -e
+if command -v mvn >/dev/null 2>&1; then
+  exec mvn "$@"
+fi
+echo "Maven (mvn) not found on PATH. Install Maven 3.9+ or generate official Maven Wrapper via: mvn wrapper:wrapper" >&2
+exit 1
