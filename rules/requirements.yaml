@@ -1,0 +1,172 @@
+# Requirement status rules — four mandated statuses:
+#   APPLICABLE | CONDITIONAL | INAPPLICABLE | UNRESOLVED
+# Never guess unverified regulatory rules; mark source_url TODO-VERIFY and default to UNRESOLVED.
+
+version: "2025-04-01-r1"
+
+requirements:
+  - id: REQ-PAN
+    label: "PAN of the enterprise / proprietor"
+    checklist_category: "identity"
+    document_type: "pan_card"
+    source_id: "SRC-UDYAM-PORTAL-FAQ"
+    source_title: "Official Udyam Registration Portal Pages and FAQs"
+    source_url: "TODO-VERIFY: verify entity-wise PAN requirement in S.O. 2119(E) / FAQ (OI-04)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-PAN-OUTSIDE
+        if: "pathway == 'E'"
+        status: INAPPLICABLE
+        reason: "Enterprise is outside the MSME fold; Udyam registration does not apply."
+      - rule_id: R-PAN-PRESENT
+        if: "has_pan == 'true'"
+        status: APPLICABLE
+        reason: "PAN is available and required for Udyam registration / existing record lookup."
+      - rule_id: R-PAN-UAP
+        if: "has_pan == 'false' and is_informal == true and category == 'MICRO'"
+        status: CONDITIONAL
+        reason: "No PAN reported; informal micro-enterprise may qualify via Udyam Assist Platform (TODO-VERIFY OI-02)."
+      - rule_id: R-PAN-MISSING
+        if: "has_pan == 'false' or has_pan == 'unknown'"
+        status: UNRESOLVED
+        reason: "PAN status is missing or not available. Exact entity-type requirements pending verification (OI-04); confirm PAN availability or check UAP eligibility."
+
+  - id: REQ-GSTIN
+    label: "GSTIN (where required under CGST Act)"
+    checklist_category: "tax"
+    document_type: "gst_certificate"
+    source_id: "SRC-UDYAM-PORTAL-FAQ"
+    source_title: "Official Udyam Registration Portal Pages and FAQs"
+    source_url: "TODO-VERIFY: verify GSTIN exemption conditions in S.O. 2119(E) / FAQ (OI-04)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-GST-OUTSIDE
+        if: "pathway == 'E'"
+        status: INAPPLICABLE
+        reason: "Enterprise is outside the MSME fold."
+      - rule_id: R-GST-PRESENT
+        if: "has_gstin == 'true'"
+        status: APPLICABLE
+        reason: "GSTIN is present and used for linkage with turnover records on the Udyam portal."
+      - rule_id: R-GST-EXEMPT-CHECK
+        if: "has_gstin == 'false'"
+        status: CONDITIONAL
+        reason: "Required only if the enterprise is liable for GST registration under the CGST Act; exact exemption rule pending verification (OI-04)."
+      - rule_id: R-GST-UNKNOWN
+        if: "has_gstin == 'unknown'"
+        status: UNRESOLVED
+        reason: "GSTIN status is unknown; verify whether the business holds or requires GST registration."
+
+  - id: REQ-AADHAAR-MOBILE
+    label: "Authorized signatory mobile number linked to Aadhaar (for OTP check on portal; no Aadhaar/OTP collected here)"
+    checklist_category: "authentication"
+    document_type: "self_declaration"
+    source_id: "SRC-UDYAM-PORTAL-FAQ"
+    source_title: "Official Udyam Registration Portal Pages and FAQs"
+    source_url: "TODO-VERIFY: verify signatory rules per entity type (OI-05)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-AADHAAR-OUTSIDE
+        if: "pathway == 'E'"
+        status: INAPPLICABLE
+        reason: "Enterprise is outside the MSME fold."
+      - rule_id: R-AADHAAR-UAP
+        if: "pathway == 'B'"
+        status: CONDITIONAL
+        reason: "Assisted UAP flow through a Designated Agency — authentication steps pending verification (OI-02)."
+      - rule_id: R-AADHAAR-YES
+        if: "signatory_mobile_linked_to_aadhaar == 'yes'"
+        status: APPLICABLE
+        reason: "Signatory has an Aadhaar-linked mobile number for official portal OTP verification."
+      - rule_id: R-AADHAAR-NO
+        if: "signatory_mobile_linked_to_aadhaar == 'no'"
+        status: UNRESOLVED
+        reason: "Mobile not linked to Aadhaar. Confirm how the official portal handles authentication or update linkage before registering."
+      - rule_id: R-AADHAAR-UNKNOWN
+        if: "true"
+        status: UNRESOLVED
+        reason: "Confirm whether the authorized signatory's mobile number is linked to Aadhaar."
+
+  - id: REQ-ACTIVITY-NIC
+    label: "Business activity classification (NIC code selection)"
+    checklist_category: "business_profile"
+    document_type: "self_declaration"
+    source_id: "SRC-UDYAM-PORTAL-FAQ"
+    source_title: "Official Udyam Registration Portal Pages and FAQs"
+    source_url: "TODO-VERIFY: verify NIC and trading-activity OM wording (OI-05, OI-07)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-NIC-OUTSIDE
+        if: "pathway == 'E'"
+        status: INAPPLICABLE
+        reason: "Enterprise is outside the MSME fold."
+      - rule_id: R-NIC-TRADING
+        if: "activity_type == 'trading'"
+        status: CONDITIONAL
+        reason: "Wholesale/retail trading eligibility and benefit scope (e.g., PSL) pending verification of official MoMSME Office Memorandum (OI-07)."
+      - rule_id: R-NIC-MFG-SVC
+        if: "activity_type == 'manufacturing' or activity_type == 'services'"
+        status: APPLICABLE
+        reason: "Select matching 2/4/5-digit NIC codes for manufacturing or service activities."
+      - rule_id: R-NIC-UNKNOWN
+        if: "true"
+        status: UNRESOLVED
+        reason: "Clarify primary business activity (manufacturing, services, or trading)."
+
+  - id: REQ-EQUIPMENT-CLASSIFICATION
+    label: "Plant & machinery / equipment investment calculation (incl. excluded items)"
+    checklist_category: "financials"
+    document_type: "self_declaration"
+    source_id: "SRC-SO-1364E-2025"
+    source_title: "MSME Classification Notification S.O. 1364(E) & S.O. 2119(E) computation rules"
+    source_url: "TODO-VERIFY: direct official PDF URL for excluded investment items wording (OI-01)"
+    effective_date: "2025-04-01"
+    status_rules:
+      - rule_id: R-EQUIP-AMBIGUOUS
+        if: "ambiguity_equipment_inclusion == true"
+        status: UNRESOLVED
+        reason: "Owner is unsure whether a specific purchased asset counts as plant & machinery / equipment. Official exclusion wording pending verification (OI-01); confirm with a CA/DIC or official notification."
+      - rule_id: R-EQUIP-OUTSIDE
+        if: "pathway == 'E'"
+        status: APPLICABLE
+        reason: "Investment/turnover figure places the enterprise outside MSME limits; verify excluded items before concluding."
+      - rule_id: R-EQUIP-CONFIRMED
+        if: "true"
+        status: APPLICABLE
+        reason: "Investment in plant & machinery or equipment is required for the composite MSME classification test."
+
+  - id: REQ-EXISTING-UDYAM-RETRIEVE
+    label: "Retrieve existing Udyam Registration Number and update details (do not re-file)"
+    checklist_category: "existing_registration"
+    document_type: "udyam_certificate"
+    source_id: "SRC-ONE-PAN-ONE-UDYAM"
+    source_title: "Ministry Circular / FAQ on One PAN One Udyam Registration"
+    source_url: "TODO-VERIFY: direct official circular/FAQ URL (OI-06)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-EXT-UDYAM-C
+        if: "pathway == 'C'"
+        status: APPLICABLE
+        reason: "An existing Udyam registration is reported. Retrieve the number and update units/details instead of filing a duplicate."
+      - rule_id: R-EXT-UDYAM-NA
+        if: "true"
+        status: INAPPLICABLE
+        reason: "No existing Udyam registration reported."
+
+  - id: REQ-UAM-MIGRATION
+    label: "Legacy UAM / EM-II certificate details for fresh Udyam transition"
+    checklist_category: "legacy_registration"
+    document_type: "uam_certificate"
+    source_id: "SRC-UAM-EM2-TRANSITION"
+    source_title: "MoMSME Circulars / Notifications on EM-II and UAM Transition to Udyam"
+    source_url: "TODO-VERIFY: direct official PDF URL (OI-03)"
+    effective_date: "TODO-VERIFY"
+    status_rules:
+      - rule_id: R-UAM-D
+        if: "pathway == 'D'"
+        status: CONDITIONAL
+        reason: "Legacy UAM or EM-II holder must transition to Udyam. Exact current migration vs fresh-registration wording pending verification (OI-03)."
+      - rule_id: R-UAM-NA
+        if: "true"
+        status: INAPPLICABLE
+        reason: "Enterprise does not report a legacy UAM or EM-II registration."

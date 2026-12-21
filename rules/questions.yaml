@@ -1,0 +1,83 @@
+# One-at-a-time clarification question bank (English, Hindi, Telugu).
+# Keep sentences short and plain. Always confirm numeric values.
+
+version: "2025-04-01-r1"
+
+questions:
+  Q-EXISTING-REG:
+    fact_key: existing_registration_status
+    prompts:
+      en: "Does this business already have an Udyam registration, an older Udyog Aadhaar (UAM), or an EM-II number?"
+      hi: "क्या इस व्यवसाय के पास पहले से उद्यम रजिस्ट्रेशन, पुराना उद्योग आधार (UAM), या EM-II नंबर है?"
+      te: "ఈ వ్యాపారానికి ఇప్పటికే ఉద్యమ్ రిజిస్ట్రేషన్, పాత ఉద్యోగ్ ఆధార్ (UAM), లేదా EM-II నంబర్ ఉందా?"
+
+  Q-ENTITY-TYPE:
+    fact_key: entity_type
+    prompts:
+      en: "What type of business entity is this — proprietorship, partnership, HUF, LLP, private/public company, cooperative, or trust?"
+      hi: "यह व्यवसाय किस प्रकार का है — प्रोपराइटरशिप, पार्टनरशिप, HUF, LLP, कंपनी, कोऑपरेटिव, या ट्रस्ट?"
+      te: "ఈ వ్యాపారం ఏ రకానికి చెందినది — ప్రొప్రైటర్‌షిప్, పార్ట్‌నర్‌షిప్, HUF, LLP, కంపెనీ, కోఆపరేటివ్, లేదా ట్రస్ట్?"
+
+  Q-HAS-PAN:
+    fact_key: has_pan
+    prompts:
+      en: "Do you have a PAN card for the business (or proprietor's PAN for a sole proprietorship)?"
+      hi: "क्या आपके पास व्यवसाय का पैन (PAN) कार्ड है (या प्रोपराइटरशिप के लिए मालिक का पैन)?"
+      te: "మీ దగ్గర వ్యాపారం యొక్క PAN కార్డు ఉందా (లేదా ప్రొప్రైటర్‌షిప్ అయితే యజమాని PAN)?"
+
+  Q-HAS-GSTIN:
+    fact_key: has_gstin
+    prompts:
+      en: "Does this business have a GST number (GSTIN)?"
+      hi: "क्या इस व्यवसाय का GST नंबर (GSTIN) है?"
+      te: "ఈ వ్యాపారానికి GST నంబర్ (GSTIN) ఉందా?"
+
+  Q-ACTIVITY-TYPE:
+    fact_key: activity_type
+    prompts:
+      en: "Is your main business activity manufacturing, services, or trading?"
+      hi: "आपके व्यवसाय का मुख्य काम क्या है — निर्माण (manufacturing), सेवा (services), या व्यापार (trading)?"
+      te: "మీ ప్రధాన వ్యాపార కార్యకలాపం తయారీ (manufacturing), సేవలు (services), లేదా ట్రేడింగ్ (trading)?"
+
+  Q-INVESTMENT:
+    fact_key: investment_inr
+    confirm_template:
+      en: "You said ₹{value_cr} crore investment in plant, machinery, or equipment. Is that correct?"
+      hi: "आपने प्लांट, मशीनरी या उपकरण में ₹{value_cr} करोड़ का निवेश बताया। क्या यह सही है?"
+      te: "ప్లాంట్, మెషినరీ లేదా ఎక్విప్‌మెంట్‌లో ₹{value_cr} కోట్ల పెట్టుబడి అని చెప్పారు. ఇది సరైనదేనా?"
+    prompts:
+      en: "Approximately how much have you invested in plant, machinery, or equipment (excluding land and buildings)?"
+      hi: "प्लांट, मशीनरी या उपकरण में (ज़मीन और इमारत को छोड़कर) आपका कुल निवेश लगभग कितना है?"
+      te: "ప్లాంట్, మెషినరీ లేదా ఎక్విప్‌మెంట్‌లో (భూమి, భవనం కాకుండా) మీ మొత్తం పెట్టుబడి సుమారు ఎంత?"
+
+  Q-TURNOVER:
+    fact_key: turnover_inr
+    confirm_template:
+      en: "You said ₹{value_cr} crore annual turnover. Is that correct?"
+      hi: "आपने ₹{value_cr} करोड़ का सालाना टर्नओवर बताया। क्या यह सही है?"
+      te: "సంవత్సరానికి ₹{value_cr} కోట్ల టర్నోవర్ అని చెప్పారు. ఇది సరైనదేనా?"
+    prompts:
+      en: "What is your approximate annual turnover (total sales in a year)?"
+      hi: "आपका सालाना टर्नओवर (एक साल की कुल बिक्री) लगभग कितना है?"
+      te: "మీ వార్షిక టర్నోవర్ (సంవత్సరానికి మొత్తం అమ్మకాలు) సుమారు ఎంత?"
+
+  Q-AADHAAR-MOBILE:
+    fact_key: signatory_mobile_linked_to_aadhaar
+    prompts:
+      en: "Is the authorized signatory's mobile number linked to Aadhaar for OTP verification on the official portal? (Do not share any Aadhaar number or OTP here.)"
+      hi: "क्या अधिकृत हस्ताक्षरकर्ता का मोबाइल नंबर आधिकारिक पोर्टल पर OTP के लिए आधार से लिंक है? (यहाँ कोई आधार नंबर या OTP साझा न करें।)"
+      te: "అధికారిక పోర్టల్‌లో OTP ధృవీకరణ కోసం సంతకం చేసేవారి మొబైల్ నంబర్ ఆధార్‌కు లింక్ అయి ఉందా? (ఇక్కడ ఆధార్ నంబర్ లేదా OTP షేర్ చేయవద్దు.)"
+
+  Q-IS-INFORMAL:
+    fact_key: is_informal
+    prompts:
+      en: "Is this an informal micro business without formal tax registrations such as PAN or GSTIN?"
+      hi: "क्या यह एक अनौपचारिक छोटा व्यवसाय है जिसके पास PAN या GSTIN जैसे औपचारिक पंजीकरण नहीं हैं?"
+      te: "ఇది PAN లేదా GSTIN వంటి అధికారిక నమోదులు లేని అనౌపచారిక చిన్న వ్యాపారమా?"
+
+  Q-EQUIPMENT-AMBIGUITY:
+    fact_key: ambiguity_equipment_inclusion
+    prompts:
+      en: "To verify whether this purchased asset counts as plant & machinery or equipment, please confirm whether it is used directly in production/services or falls under excluded categories (land/building, pollution control, R&D, or industrial safety — TODO-VERIFY exact rule OI-01)."
+      hi: "यह खरीदी गई वस्तु प्लांट और मशीनरी में गिनी जाएगी या नहीं, यह पक्का करने के लिए कृपया बताएं कि यह सीधे उत्पादन/सेवा में उपयोग होती है या छूट वाली श्रेणी में आती है (TODO-VERIFY OI-01)।"
+      te: "ఈ కొనుగోలు చేసిన యంత్రం ప్లాంట్ & మెషినరీ కిందకు వస్తుందో లేదో నిర్ధారించడానికి, ఇది నేరుగా ఉత్పత్తి/సేవలలో ఉపయోగించబడుతుందో లేదో చెప్పగలరా (TODO-VERIFY OI-01)?"

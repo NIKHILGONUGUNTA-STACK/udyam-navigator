@@ -1,0 +1,50 @@
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Java / Spring Boot (core-api)
+core-api/target/
+core-api/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+hs_err_pid*
+
+# Python (ai-service / eval)
+ai-service/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / React (web)
+web/node_modules/
+web/dist/
+web/dist-ssr/
+web/.vite/
+playwright-report/
+test-results/
+npm-debug.log*
+pnpm-debug.log*
+
+# Evaluation audio / generated artifacts (keep synthetic metadata, ignore heavy binaries)
+eval/speech/audio/*.wav
+eval/speech/audio/*.mp3
+eval/results/tmp/
+
+# Docker volumes
+pgdata/

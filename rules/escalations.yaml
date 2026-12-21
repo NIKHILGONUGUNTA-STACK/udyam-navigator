@@ -1,0 +1,60 @@
+# Deterministic escalation and safe-failure triggers (Section 8 of build-brief.md).
+
+version: "2025-04-01-r1"
+
+escalations:
+  - code: ESC-CONFLICT
+    trigger: "fact_conflict == true"
+    severity: HIGH
+    reason: "Required business facts conflict across inputs (e.g., voice and uploaded document disagree)."
+    suggested_authority: "Enterprise owner / Chartered Accountant / District Industries Centre (DIC)"
+    suggested_question: "Please confirm which figure matches the enterprise's latest ITR/GST or invoice records."
+
+  - code: ESC-ID-MISMATCH
+    trigger: "identifier_mismatch == true"
+    severity: HIGH
+    reason: "Identifier or owner name on an uploaded document does not match the stated business details."
+    suggested_authority: "Authorized signatory / Chartered Accountant / Official Udyam Portal Helpdesk"
+    suggested_question: "Does the PAN holder name exactly match the official Income Tax / CBDT record for this entity?"
+
+  - code: ESC-DUP-PAN
+    trigger: "pathway == 'C'"
+    severity: MEDIUM
+    reason: "An existing Udyam registration is reported for this PAN. Under the one-PAN-one-Udyam rule, do not submit a new registration; retrieve and update the existing record."
+    suggested_authority: "Official Udyam Registration Portal (Forgot Udyam / Update Udyam) / DIC"
+    suggested_question: "Please retrieve the existing Udyam Registration Number and verify whether all units and details are up to date."
+
+  - code: ESC-OUTSIDE-MSME
+    trigger: "pathway == 'E'"
+    severity: HIGH
+    reason: "Investment exceeds ₹125 crore or turnover exceeds ₹500 crore; enterprise does not meet MSME classification limits effective 1 April 2025."
+    suggested_authority: "Chartered Accountant / Ministry of MSME / District Industries Centre (DIC)"
+    suggested_question: "After applying official exclusions (such as exports and excluded investment items — TODO-VERIFY OI-01), does the enterprise still exceed the Medium limit?"
+
+  - code: ESC-AMBIGUITY
+    trigger: "ambiguity_unresolved_attempts >= 2"
+    severity: MEDIUM
+    reason: "An eligibility or requirement ambiguity remains unresolved after two clarification attempts."
+    suggested_authority: "District Industries Centre (DIC) / Chartered Accountant / MSME Facilitation Centre"
+    suggested_question: "Please clarify the ambiguous asset/eligibility classification against the official MoMSME notification."
+
+  - code: ESC-LOW-ASR
+    trigger: "low_asr_failures >= 2"
+    severity: MEDIUM
+    reason: "Speech recognition confidence remained below threshold after two retries."
+    suggested_authority: "Human helper (family member / CSC operator) or text-input fallback"
+    suggested_question: "Please type the details directly or have a helper confirm each value."
+
+  - code: ESC-OUT-OF-SCOPE
+    trigger: "out_of_scope_query == true"
+    severity: LOW
+    reason: "Question falls outside Udyam registration (e.g., loans, approval timelines, guarantees, legal advice, penalties, GST filing, or other schemes)."
+    suggested_authority: "Relevant government helpline / bank / qualified CA or legal advisor"
+    suggested_question: "Udyam Navigator covers only Udyam registration guidance. Please direct this question to the relevant authority."
+
+  - code: ESC-LEGACY-VERIFY
+    trigger: "pathway == 'D'"
+    severity: MEDIUM
+    reason: "Legacy UAM or EM-II registration reported. Exact current transition wording requires official verification (OI-03)."
+    suggested_authority: "Official Udyam Registration Portal / District Industries Centre (DIC)"
+    suggested_question: "What is the current required step for migrating/re-registering this specific UAM or EM-II record on the Udyam portal?"

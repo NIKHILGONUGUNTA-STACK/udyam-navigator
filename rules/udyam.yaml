@@ -1,0 +1,126 @@
+# Udyam Registration — Versioned Journey Rules
+# All thresholds, pathways, and source metadata live here (never hardcoded in engine code).
+# Amounts are in Indian Rupees (INR): 1 crore = 10,000,000.
+# Every unverified official URL or exact wording is marked TODO-VERIFY (tracked in docs/open-items.md).
+
+journey_id: "udyam-registration"
+version: "2025-04-01-r1"
+effective_date: "2025-04-01"
+disclaimer: "Udyam Navigator is a guidance tool. It does not file applications, does not approve or certify anything, and its output is not legal advice. Please confirm details on the official Udyam portal or with the relevant authority. This draft is a MOCK and has not been submitted."
+
+required_facts:
+  - key: existing_registration_status
+    type: enum
+    values: [none, udyam, uam, em2, unknown]
+    question_id: Q-EXISTING-REG
+    confirm_always: false
+  - key: entity_type
+    type: enum
+    values: [proprietorship, partnership, huf, company, llp, cooperative, trust, other, unknown]
+    question_id: Q-ENTITY-TYPE
+    confirm_always: false
+  - key: has_pan
+    type: enum
+    values: ["true", "false", unknown]
+    question_id: Q-HAS-PAN
+    confirm_always: false
+  - key: has_gstin
+    type: enum
+    values: ["true", "false", unknown]
+    question_id: Q-HAS-GSTIN
+    confirm_always: false
+  - key: activity_type
+    type: enum
+    values: [manufacturing, services, trading, unknown]
+    question_id: Q-ACTIVITY-TYPE
+    confirm_always: false
+  - key: investment_inr
+    type: number_inr
+    question_id: Q-INVESTMENT
+    confirm_always: true
+  - key: turnover_inr
+    type: number_inr
+    question_id: Q-TURNOVER
+    confirm_always: true
+  - key: signatory_mobile_linked_to_aadhaar
+    type: enum
+    values: ["yes", "no", unknown]
+    question_id: Q-AADHAAR-MOBILE
+    confirm_always: false
+  - key: is_informal
+    type: boolean
+    question_id: Q-IS-INFORMAL
+    confirm_always: false
+
+thresholds:
+  source_id: "SRC-SO-1364E-2025"
+  source_title: "Ministry of MSME Notification S.O. 1364(E) dated 21 March 2025 (effective 1 April 2025)"
+  source_url: "TODO-VERIFY: direct eGazette PDF URL for S.O. 1364(E) (OI-01)"
+  effective_date: "2025-04-01"
+  notes: "Composite criterion: category = max(class_by_investment, class_by_turnover). TODO-VERIFY exact exports exclusion and excluded investment items wording (OI-01)."
+  micro:
+    investment_max_inr: 25000000      # ₹2.5 crore
+    turnover_max_inr: 100000000       # ₹10 crore
+  small:
+    investment_max_inr: 250000000     # ₹25 crore
+    turnover_max_inr: 1000000000      # ₹100 crore
+  medium:
+    investment_max_inr: 1250000000    # ₹125 crore
+    turnover_max_inr: 5000000000      # ₹500 crore
+
+# Evaluated in strict order after all required facts are confirmed (Section 4.2 of build-brief.md).
+pathways:
+  - id: C
+    rule_id: R-PATH-C
+    name: "Existing Udyam registration found"
+    when: "existing_registration_status == 'udyam'"
+    pathway_status: "APPLICABLE"
+    summary: "An Udyam registration already exists for this PAN. Retrieve the existing number and update details; do not submit a new registration."
+    source_id: "SRC-ONE-PAN-ONE-UDYAM"
+    source_title: "Ministry Circular / FAQ on One PAN One Udyam Registration"
+    source_url: "TODO-VERIFY: direct official circular/FAQ URL (OI-06)"
+    effective_date: "TODO-VERIFY"
+
+  - id: D
+    rule_id: R-PATH-D
+    name: "Legacy UAM / EM-II holder"
+    when: "existing_registration_status == 'uam' or existing_registration_status == 'em2'"
+    pathway_status: "CONDITIONAL"
+    summary: "Enterprise holds legacy UAM or EM-II. Fresh Udyam registration / migration route is required — exact current wording pending official verification (OI-03)."
+    source_id: "SRC-UAM-EM2-TRANSITION"
+    source_title: "MoMSME Circulars / Notifications on EM-II and UAM Transition to Udyam"
+    source_url: "TODO-VERIFY: direct official PDF URL (OI-03)"
+    effective_date: "TODO-VERIFY"
+
+  - id: E
+    rule_id: R-PATH-E
+    name: "Outside MSME fold"
+    when: "investment_inr > 1250000000 or turnover_inr > 5000000000"
+    pathway_status: "NOT_MET"
+    summary: "Investment exceeds ₹125 crore or annual turnover exceeds ₹500 crore; enterprise is outside the MSME classification limits effective 1 April 2025."
+    source_id: "SRC-SO-1364E-2025"
+    source_title: "Ministry of MSME Notification S.O. 1364(E) dated 21 March 2025"
+    source_url: "TODO-VERIFY: direct eGazette PDF URL for S.O. 1364(E) (OI-01)"
+    effective_date: "2025-04-01"
+
+  - id: B
+    rule_id: R-PATH-B
+    name: "Udyam Assist Platform (UAP)"
+    when: "is_informal == true and has_pan == 'false' and has_gstin == 'false' and category == 'MICRO'"
+    pathway_status: "CONDITIONAL"
+    summary: "Informal micro-enterprise without PAN/GSTIN may qualify for the Udyam Assist Platform (UAP) through a Designated Agency. Pending official verification (OI-02)."
+    source_id: "SRC-UAP-SO-1296E"
+    source_title: "Udyam Assist Platform (UAP) Official Guidelines / S.O. 1296(E)"
+    source_url: "TODO-VERIFY: direct official PDF URL (OI-02)"
+    effective_date: "TODO-VERIFY"
+
+  - id: A
+    rule_id: R-PATH-A
+    name: "New Udyam registration"
+    when: "true"
+    pathway_status: "APPLICABLE"
+    summary: "No existing Udyam/legacy registration reported and enterprise is within MSME classification limits. Eligible to prepare a draft for the official Udyam self-declaration portal."
+    source_id: "SRC-UDYAM-PORTAL-FAQ"
+    source_title: "Official Udyam Registration Portal Pages and FAQs"
+    source_url: "https://udyamregistration.gov.in"
+    effective_date: "TODO-VERIFY"

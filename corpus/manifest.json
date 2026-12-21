@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-12-21",
+  "policy": "Official government material only. Never ingest unofficial blogs as authoritative regulation. Re-check sources before every demo and record SHA-256 checksums of downloaded files.",
+  "sources": [
+    {
+      "id": "SRC-SO-1364E-2025",
+      "title": "Ministry of MSME Notification S.O. 1364(E) dated 21 March 2025 (Revised MSME classification limits effective 1 April 2025)",
+      "publisher": "Ministry of Micro, Small and Medium Enterprises, Government of India (Gazette of India)",
+      "url": "TODO-VERIFY: direct eGazette PDF URL for S.O. 1364(E)",
+      "reference_portal": "https://egazette.gov.in",
+      "effective_date": "2025-04-01",
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Thresholds corroborated by search summaries (Micro <=2.5/10 cr, Small <=25/100 cr, Medium <=125/500 cr). Download official Gazette PDF to verify exact wording, exports exclusion, and excluded investment items (OI-01)."
+    },
+    {
+      "id": "SRC-SO-2119E-2020",
+      "title": "Ministry of MSME Notification S.O. 2119(E) dated 26 June 2020 (Master Udyam Registration Notification)",
+      "publisher": "Ministry of Micro, Small and Medium Enterprises, Government of India",
+      "url": "TODO-VERIFY: direct official PDF URL for S.O. 2119(E)",
+      "reference_portal": "https://dcmsme.gov.in",
+      "effective_date": "2020-07-01",
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Base framework for Udyam registration, composite criteria, investment/turnover computation, PAN/GSTIN rules, and UAM/EM-II transition (OI-01, OI-03, OI-04)."
+    },
+    {
+      "id": "SRC-UDYAM-PORTAL-FAQ",
+      "title": "Official Udyam Registration Portal Pages and FAQs",
+      "publisher": "Ministry of Micro, Small and Medium Enterprises, Government of India",
+      "url": "https://udyamregistration.gov.in",
+      "effective_date": null,
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Download public FAQ and registration guidance pages; verify one-PAN-one-Udyam, free self-declaration notice, Aadhaar-linked mobile, entity-wise PAN/GSTIN requirements, and latest portal notices (OI-04, OI-05, OI-06, OI-08)."
+    },
+    {
+      "id": "SRC-UAP-SO-1296E",
+      "title": "Udyam Assist Platform (UAP) Official Guidelines / Gazette Notification S.O. 1296(E)",
+      "publisher": "Ministry of MSME / SIDBI / Reserve Bank of India",
+      "url": "TODO-VERIFY: direct official PDF URL for S.O. 1296(E) and SIDBI UAP guidelines",
+      "reference_portal": "https://www.rbi.org.in",
+      "effective_date": null,
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Verify informal micro-enterprise eligibility, Designated Agency route, and scope of Udyam Assist Certificate parity (OI-02)."
+    },
+    {
+      "id": "SRC-UAM-EM2-TRANSITION",
+      "title": "MoMSME Circulars / Notifications on EM-II and UAM Transition to Udyam (incl. S.O. 2347(E))",
+      "publisher": "Ministry of Micro, Small and Medium Enterprises, Government of India",
+      "url": "TODO-VERIFY: direct official PDF URL for UAM/EM-II transition notification",
+      "reference_portal": "https://udyamregistration.gov.in",
+      "effective_date": null,
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Confirm exact current wording for UAM/EM-II holders (fresh Udyam vs migration flow) (OI-03)."
+    },
+    {
+      "id": "SRC-ONE-PAN-ONE-UDYAM",
+      "title": "Ministry Circular / FAQ on One PAN One Udyam Registration and Updates",
+      "publisher": "Ministry of Micro, Small and Medium Enterprises, Government of India",
+      "url": "TODO-VERIFY: direct official circular/FAQ URL",
+      "reference_portal": "https://udyamregistration.gov.in",
+      "effective_date": null,
+      "retrieved_date": null,
+      "local_path": null,
+      "sha256": null,
+      "verification_status": "TODO-VERIFY",
+      "notes": "Verify duplicate-PAN handling, forgot-number recovery, and updating multiple units/activities (OI-06)."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+# Udyam Navigator
+
+> Speak your business, get the right Udyam pathway, a personalised checklist and a draft, with every decision explained and sourced.
+
+Built for **EY Techathon 7.0 — Challenge III: AI for every business**.
+
+**Mandatory Disclaimer:**
+
+> Udyam Navigator is a guidance tool. It does not file applications, does not approve or certify anything, and its output is not legal advice. Please confirm details on the official Udyam portal or with the relevant authority. This draft is a MOCK and has not been submitted.
+
+## Repository Layout
+
+```text
+udyam-navigator/
+  README.md
+  .env.example
+  docker-compose.yml
+  docs/
+    build-brief.md       # Single source of truth specification (EY Techathon 7.0)
+    architecture.md      # Service boundaries, data flow, state machine, masking rules
+    open-items.md        # All TODO-VERIFY regulatory, provider, and organizer items
+    eval-report.md       # Outcome, speech, baseline (B1/B2), and failed-case report template
+    cost-model.md        # Per-session latency and unit-economics model template
+  rules/
+    udyam.yaml           # Versioned thresholds & pathways (no regulation hardcoded in code)
+    requirements.yaml    # Requirement status rules (APPLICABLE/CONDITIONAL/INAPPLICABLE/UNRESOLVED)
+    questions.yaml       # One-at-a-time clarification bank (en, hi, te)
+    escalations.yaml     # Deterministic escalation and safe-failure triggers
+  corpus/
+    manifest.json        # Official government source manifest (with TODO-VERIFY flags)
+    README.md            # Corpus curation and verification rules
+  core-api/              # Spring Boot 3 / Java 21 (system of record, deterministic rules engine)
+  ai-service/            # Python / FastAPI (stateless ASR, extraction, retrieval, explanation, TTS)
+  web/                   # React 18 + Vite + TypeScript + Tailwind CSS (mobile-first PWA)
+  eval/
+    profiles/            # Synthetic evaluation profiles (no real PII)
+    speech/              # Speech evaluation manifests & scripts
+    runners/             # Evaluation runners
+    results/             # Generated evaluation outputs
+```
+
+## Core Operating Rules
+
+1. **Do not invent regulation.** Every threshold, pathway rule, and requirement lives in `/rules/*.yaml` with source metadata. Unverified rules are marked `TODO-VERIFY` and evaluate to `UNRESOLVED`.
+2. **Deterministic rules decide; the LLM only extracts and explains.** Pathway, category, and requirement statuses are computed exclusively in `core-api`.
+3. **Never imply approval.** Every UI screen and exported pack displays the mandatory disclaimer and `MOCK, NOT FILED` watermark.
+4. **No real personal data.** Synthetic or organizer-provided profiles only; identifiers are masked (at most last 4 characters) in logs.
+5. **Test first for the rules engine.** Scenarios `T1`–`T12` from [docs/build-brief.md](docs/build-brief.md) drive the engine design.
+
+## Quick Start (Local Development)
+
+### 1. Environment variables
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Leave `AI_PROVIDER_MODE=mock`, `ASR_PROVIDER=mock`, and `TTS_PROVIDER=mock` for offline development. Never commit `.env` or real credentials.
+
+### 2. Database (PostgreSQL 16 + pgvector)
+
+```powershell
+docker compose up -d postgres
+```
+
+Or run the full stack via Docker Compose:
+
+```powershell
+docker compose up --build
+```
+
+### 3. Services
+
+| Service | Directory | Default Port | Health Check |
+| --- | --- | --- | --- |
+| `core-api` (Spring Boot 3 / Java 21) | `core-api/` | `8080` | `GET /api/health` |
+| `ai-service` (FastAPI / Python) | `ai-service/` | `8000` | `GET /health` |
+| `web` (React + Vite + TypeScript) | `web/` | `5173` | `http://localhost:5173` |
+| `postgres` (PostgreSQL 16 + pgvector) | Docker | `5432` | `pg_isready` |
+
+### 4. Local Setup Commands
+
+- **AI Service (`ai-service/`)**:
+  ```powershell
+  cd ai-service
+  .\.venv\Scripts\Activate.ps1
+  uvicorn app.main:app --reload --port 8000
+  pytest
+  ```
+- **Web (`web/`)**:
+  ```powershell
+  cd web
+  pnpm dev
+  pnpm build
+  ```
+- **Core API (`core-api/`)**:
+  ```powershell
+  cd core-api
+  .\mvnw.cmd test
+  .\mvnw.cmd spring-boot:run
+  ```
+
+## Build Phases
+
+- [x] **Phase 0 (Setup):** Repo layout, docs, rules YAML skeletons, corpus manifest, Docker Compose, CI workflow, env dependencies.
+- [x] **Phase 1 (Rules core — initial):** Deterministic YAML rules engine (`core-api`), thresholds, requirement/escalation rules, T1–T12 unit tests passing (`TODO-VERIFY` items tracked in `docs/open-items.md`).
+- [ ] **Phase 2 (Facts & clarification):** Extraction service, fact model, confirmation loop, question bank.
+- [ ] **Phase 3 (Grounding):** Official corpus ingestion into pgvector, cited explanations, refusal on no evidence.
+- [ ] **Phase 4 (Voice):** ASR adapter, language ID, Indic number normalisation, TTS, noise handling.
+- [ ] **Phase 5 (Outputs):** Checklist, mock draft, escalation note, decision pack PDF/JSON, audit screen.
+- [ ] **Phase 6 (Evaluation):** 60-profile synthetic set, speech eval, baselines B1/B2, latency & cost report.
+- [ ] **Phase 7 (Demo):** End-to-end scripted demo covering all five required scenarios.
+
+## Documentation
+
+- [docs/build-brief.md](docs/build-brief.md) — Complete specification
+- [docs/architecture.md](docs/architecture.md) — Architecture and API contract
+- [docs/open-items.md](docs/open-items.md) — Items marked `TODO-VERIFY`
+- [docs/eval-report.md](docs/eval-report.md) — Evaluation methodology and results
+- [docs/cost-model.md](docs/cost-model.md) — Unit economics and latency tracking
