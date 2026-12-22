@@ -102,9 +102,9 @@ docker compose up --build
 
 ## Build Phases
 
-- [x] **Phase 0 (Setup):** Repo layout, docs, rules YAML skeletons, corpus manifest, Docker Compose, CI workflow, env dependencies.
-- [x] **Phase 1 (Rules core — initial):** Deterministic YAML rules engine (`core-api`), thresholds, requirement/escalation rules, T1–T12 unit tests passing (`TODO-VERIFY` items tracked in `docs/open-items.md`).
-- [ ] **Phase 2 (Facts & clarification):** Extraction service, fact model, confirmation loop, question bank.
+- [x] **Phase 0 (Setup):** Repo layout, docs, rules YAML skeletons, corpus manifest, Docker Compose, CI workflow, fail-closed env config.
+- [x] **Phase 1 (Rules core):** Deterministic YAML rules engine (`core-api`), `BigDecimal` thresholds, fail-safes, startup validation, `T1`–`T12` unit tests (`TODO-VERIFY` items tracked in `docs/open-items.md`).
+- [x] **Phase 2 (Facts & clarification):** Flyway `V2` migration, JPA entities/repos, `AiServiceClient` with graceful fallback, `QuestionBankService`, `SessionService` (confirmation loop, voice-vs-doc conflict detection, re-evaluation diff, immutable audit log, profile import), REST APIs, guided mock extraction, and text-mode React UI.
 - [ ] **Phase 3 (Grounding):** Official corpus ingestion into pgvector, cited explanations, refusal on no evidence.
 - [ ] **Phase 4 (Voice):** ASR adapter, language ID, Indic number normalisation, TTS, noise handling.
 - [ ] **Phase 5 (Outputs):** Checklist, mock draft, escalation note, decision pack PDF/JSON, audit screen.

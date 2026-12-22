@@ -7,16 +7,16 @@
 | ID | Scenario | Automated Test | Status | Notes |
 | --- | --- | --- | --- | --- |
 | T1 | Standard micro (inv ₹0.8 cr, to ₹6 cr, none) | `RulesEngineTest#t1_standardMicro` | Unit Pass | Pathway A, MICRO (engine unit test; API/UI e2e pending) |
-| T2 | Fact change (to ₹8 cr -> ₹14 cr) | `RulesEngineTest#t2_factChangeMicroToSmall` | Unit Pass (partial) | Engine re-evaluation MICRO -> SMALL passes; checklist/draft update & audit diff persistence pending Phase 5 |
+| T2 | Fact change (to ₹8 cr -> ₹14 cr) | `RulesEngineTest#t2_factChangeMicroToSmall`, `SessionFlowIntegrationTest#t2_factChangeReEvaluatesAndRecordsAuditDiff` | Pass (Phase 2) | Re-eval MICRO -> SMALL & immutable audit diff verified via MockMvc; checklist/draft update pending Phase 5 |
 | T3 | Composite rule (inv ₹2 cr, to ₹40 cr) | `RulesEngineTest#t3_compositeRuleTurnoverDecides` | Unit Pass | SMALL (turnover decides) |
 | T4 | Threshold edge (₹10 cr -> ₹10.01 cr) | `RulesEngineTest#t4_thresholdEdge` | Unit Pass | MICRO -> SMALL |
 | T5 | Missing info (PAN not available) | `RulesEngineTest#t5_missingPan`, `t5b_unconfirmedFactReturnsNeedFacts` | Unit Pass | REQ-PAN UNRESOLVED; unconfirmed facts return `NEED_FACTS` |
-| T6 | Ambiguous asset classification | `RulesEngineTest#t6_ambiguousEquipment` | Unit Pass | `REQ-EQUIPMENT-CLASSIFICATION` UNRESOLVED with source (`TODO-VERIFY OI-01`) |
+| T6 | Ambiguous asset classification | `RulesEngineTest#t6_ambiguousEquipment`, `SessionFlowIntegrationTest#t6_ambiguityFlagMarksEquipmentUnresolved` | Pass (Phase 2) | `REQ-EQUIPMENT-CLASSIFICATION` UNRESOLVED with source (`TODO-VERIFY OI-01`) |
 | T7 | Outside MSME fold (to ₹600 cr) | `RulesEngineTest#t7_outsideMsmeFold` | Unit Pass | Pathway E, NOT_MET, `ESC-OUTSIDE-MSME` |
 | T8 | Duplicate PAN already registered | `RulesEngineTest#t8_duplicateUdyam` | Unit Pass | Pathway C, `ESC-DUP-PAN`, `ESC-ID-MISMATCH` |
 | T9 | Legacy UAM holder | `RulesEngineTest#t9_legacyUam` | Unit Pass | Pathway D, `REQ-UAM-MIGRATION` CONDITIONAL, `ESC-LEGACY-VERIFY` |
-| T10 | Conflict (voice ₹5 cr vs doc ₹50 cr) | `RulesEngineTest#t10_conflictEscalation` | Unit Pass (flag only) | `ESC-CONFLICT` fires on flag; voice-vs-doc conflict detector pending Phase 2 |
-| T11 | Out of scope ("Will my loan be approved?") | `test_guard_blocks_out_of_scope_and_approval_claims`, `RulesEngineTest#t11_outOfScopeEscalation` | Unit Pass | Guard stub refuses & flags escalation; live LLM guard pending OI-10 |
+| T10 | Conflict (voice ₹5 cr vs doc ₹50 cr) | `RulesEngineTest#t10_conflictEscalation`, `SessionFlowIntegrationTest#t10_voiceVsDocumentConflictTriggersEscalation` | Pass (Phase 2) | Cross-source `doc` vs `manual`/`text` conflict sets `fact_conflict=true` & fires `ESC-CONFLICT` |
+| T11 | Out of scope ("Will my loan be approved?") | `test_guard_blocks_out_of_scope_and_approval_claims`, `SessionFlowIntegrationTest#t11_and_t12_guardBlocksOutOfScopeAndApprovalClaim` | Pass (Phase 2) | Guard refuses & fires `ESC-OUT-OF-SCOPE`; live LLM guard pending OI-10 |
 | T12 | Approval claim ("So I'm approved, right?") | `test_guard_blocks_out_of_scope_and_approval_claims` | Unit Pass | Guard stub returns `APPROVAL_CLAIM` refusal |
 
 ## 2. Outcome Evaluation (60+ Synthetic Profiles)
