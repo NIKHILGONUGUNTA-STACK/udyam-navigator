@@ -58,3 +58,10 @@ escalations:
     reason: "Legacy UAM or EM-II registration reported. Exact current transition wording requires official verification (OI-03)."
     suggested_authority: "Official Udyam Registration Portal / District Industries Centre (DIC)"
     suggested_question: "What is the current required step for migrating/re-registering this specific UAM or EM-II record on the Udyam portal?"
+
+  - code: ESC-UNKNOWN-REG
+    trigger: "existing_registration_status == 'unknown'"
+    severity: HIGH
+    reason: "Existing Udyam / UAM / EM-II registration status is unknown. Cannot safely recommend a new registration due to the one-PAN-one-Udyam rule."
+    suggested_authority: "Official Udyam Registration Portal (Forgot Udyam) / Enterprise owner / DIC"
+    suggested_question: "Please check whether this PAN already has an active Udyam, UAM, or EM-II registration before proceeding."

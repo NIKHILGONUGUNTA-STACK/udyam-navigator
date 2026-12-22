@@ -95,7 +95,7 @@ pathways:
   - id: E
     rule_id: R-PATH-E
     name: "Outside MSME fold"
-    when: "investment_inr > 1250000000 or turnover_inr > 5000000000"
+    when: "category == 'ABOVE_MEDIUM'"
     pathway_status: "NOT_MET"
     summary: "Investment exceeds ₹125 crore or annual turnover exceeds ₹500 crore; enterprise is outside the MSME classification limits effective 1 April 2025."
     source_id: "SRC-SO-1364E-2025"
