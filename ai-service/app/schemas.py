@@ -30,6 +30,7 @@ class Passage(BaseModel):
 class ExtractRequest(BaseModel):
     transcript: str
     language: str = "en"
+    expected_fact_key: str | None = None
 
 
 class ExtractResponse(BaseModel):

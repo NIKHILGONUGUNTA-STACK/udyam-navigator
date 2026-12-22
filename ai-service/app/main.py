@@ -62,7 +62,57 @@ def _detect_language(text: str, hint: str) -> str:
     return hint or "en"
 
 
-def _heuristic_extract(transcript: str, language: str) -> ExtractResponse:
+def _guided_extract(expected_key: str | None, lower: str, facts: dict[str, FactValue]) -> None:
+    """Map short single-question clarification answers when expected_fact_key is supplied."""
+    if not expected_key or expected_key in facts:
+        return
+    yes_re = re.compile(r"\b(yes|yeah|yep|correct|right|haan|ha|avunu|undi|have)\b", re.IGNORECASE)
+    no_re = re.compile(r"\b(no|nope|none|nahi|ledu|don't|do not|never)\b", re.IGNORECASE)
+
+    if expected_key == "existing_registration_status":
+        if no_re.search(lower) and not re.search(r"\b(uam|em-?ii|em2|udyam)\b", lower):
+            facts[expected_key] = FactValue(value="none", source="voice", confidence=0.85, confirmed=False)
+        elif re.search(r"\b(not sure|don't know|unknown|unsure)\b", lower):
+            facts[expected_key] = FactValue(value="unknown", source="voice", confidence=0.75, confirmed=False)
+    elif expected_key == "entity_type":
+        for val, pat in (
+            ("proprietorship", r"\b(proprietor|sole|individual|single owner)\b"),
+            ("partnership", r"\b(partnership|partner)\b"),
+            ("huf", r"\b(huf|hindu undivided)\b"),
+            ("llp", r"\b(llp|limited liability partnership)\b"),
+            ("company", r"\b(company|pvt|private limited|public limited|opc)\b"),
+            ("cooperative", r"\b(cooperative|co-?op|society)\b"),
+            ("trust", r"\b(trust)\b"),
+        ):
+            if re.search(pat, lower):
+                facts[expected_key] = FactValue(value=val, source="voice", confidence=0.85, confirmed=False)
+                break
+    elif expected_key in ("has_pan", "has_gstin"):
+        if re.search(r"\b(not sure|don't know|unknown|unsure)\b", lower):
+            facts[expected_key] = FactValue(value="unknown", source="voice", confidence=0.75, confirmed=False)
+        elif no_re.search(lower):
+            facts[expected_key] = FactValue(value="false", source="voice", confidence=0.85, confirmed=False)
+        elif yes_re.search(lower):
+            facts[expected_key] = FactValue(value="true", source="voice", confidence=0.85, confirmed=False)
+    elif expected_key == "signatory_mobile_linked_to_aadhaar":
+        if re.search(r"\b(not sure|don't know|unknown|unsure)\b", lower):
+            facts[expected_key] = FactValue(value="unknown", source="voice", confidence=0.75, confirmed=False)
+        elif no_re.search(lower):
+            facts[expected_key] = FactValue(value="no", source="voice", confidence=0.85, confirmed=False)
+        elif yes_re.search(lower):
+            facts[expected_key] = FactValue(value="yes", source="voice", confidence=0.85, confirmed=False)
+    elif expected_key == "is_informal":
+        if no_re.search(lower):
+            facts[expected_key] = FactValue(value=False, source="voice", confidence=0.85, confirmed=False)
+        elif yes_re.search(lower):
+            facts[expected_key] = FactValue(value=True, source="voice", confidence=0.85, confirmed=False)
+    elif expected_key in ("turnover_inr", "investment_inr"):
+        amounts = extract_inr_amounts(lower)
+        if amounts:
+            facts[expected_key] = FactValue(value=amounts[0], source="voice", confidence=0.88, confirmed=False)
+
+
+def _heuristic_extract(transcript: str, language: str, expected_fact_key: str | None = None) -> ExtractResponse:
     """Offline deterministic stub used when AI_PROVIDER_MODE=mock. Never decides eligibility."""
     started = time.perf_counter()
     lower = transcript.lower()
@@ -124,6 +174,8 @@ def _heuristic_extract(transcript: str, language: str) -> ExtractResponse:
         flags["ambiguity_equipment_inclusion"] = True
         unclear.append("investment_inr")
 
+    _guided_extract(expected_fact_key, lower, facts)
+
     elapsed_ms = (time.perf_counter() - started) * 1000.0
     return ExtractResponse(
         facts=facts,
@@ -148,9 +200,9 @@ async def health() -> dict[str, Any]:
 
 @app.post("/extract", response_model=ExtractResponse)
 async def extract_facts(req: ExtractRequest) -> ExtractResponse:
-    logger.info("extract language=%s text=%s", req.language, scrub_log_text(req.transcript)[:120])
+    logger.info("extract language=%s expected=%s text=%s", req.language, req.expected_fact_key, scrub_log_text(req.transcript)[:120])
     if settings.ai_provider_mode == "mock":
-        return _heuristic_extract(req.transcript, req.language)
+        return _heuristic_extract(req.transcript, req.language, req.expected_fact_key)
     raise NotImplementedError(
         "Live LLM extraction requires ANTHROPIC_API_KEY and pinned model IDs (OI-10)."
     )

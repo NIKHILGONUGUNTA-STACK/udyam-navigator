@@ -50,6 +50,24 @@ def test_mock_extract_word_amounts_do_not_bleed_across_fields() -> None:
     assert data["facts"]["investment_inr"]["value"] == 10_000_000
 
 
+def test_guided_extract_single_question_replies() -> None:
+    r1 = client.post("/extract", json={"transcript": "no", "expected_fact_key": "existing_registration_status"})
+    assert r1.json()["facts"]["existing_registration_status"]["value"] == "none"
+    assert r1.json()["facts"]["existing_registration_status"]["confirmed"] is False
+
+    r2 = client.post("/extract", json={"transcript": "sole proprietorship", "expected_fact_key": "entity_type"})
+    assert r2.json()["facts"]["entity_type"]["value"] == "proprietorship"
+
+    r3 = client.post("/extract", json={"transcript": "yes", "expected_fact_key": "signatory_mobile_linked_to_aadhaar"})
+    assert r3.json()["facts"]["signatory_mobile_linked_to_aadhaar"]["value"] == "yes"
+
+    r4 = client.post("/extract", json={"transcript": "no", "expected_fact_key": "is_informal"})
+    assert r4.json()["facts"]["is_informal"]["value"] is False
+
+    r5 = client.post("/extract", json={"transcript": "14 crore", "expected_fact_key": "turnover_inr"})
+    assert r5.json()["facts"]["turnover_inr"]["value"] == 140_000_000
+
+
 def test_mock_extract_telugu_english_demo_utterance() -> None:
     resp = client.post(
         "/extract",
