@@ -203,9 +203,153 @@ class RulesEngineTest {
     @Test
     @DisplayName("Engine executes in well under 100 ms (Section 3.1 F5)")
     void performanceUnder100ms() {
+        Map<String, FactValue> facts = baseFacts();
         long startNs = System.nanoTime();
-        engine.evaluate(baseFacts(), Map.of());
-        long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
-        assertTrue(elapsedMs < 100, "Expected <100 ms but took " + elapsedMs + " ms");
+        for (int i = 0; i < 1000; i++) {
+            engine.evaluate(facts, Map.of());
+        }
+        double avgMs = (System.nanoTime() - startNs) / 1_000_000.0 / 1000.0;
+        assertTrue(avgMs < 10.0, "Expected average <10 ms per eval but took " + avgMs + " ms");
+    }
+
+    @Test
+    @DisplayName("All classification boundaries (investment & turnover, exact vs +1 rupee)")
+    void allClassificationBoundaries() {
+        Map<String, FactValue> facts = baseFacts();
+        // Investment boundaries with micro turnover
+        facts.put("turnover_inr", confirmed(1 * CR));
+        facts.put("investment_inr", confirmed(25_000_000L));
+        assertEquals("MICRO", engine.evaluate(facts, Map.of()).category());
+        facts.put("investment_inr", confirmed(25_000_001L));
+        assertEquals("SMALL", engine.evaluate(facts, Map.of()).category());
+        facts.put("investment_inr", confirmed(250_000_000L));
+        assertEquals("SMALL", engine.evaluate(facts, Map.of()).category());
+        facts.put("investment_inr", confirmed(250_000_001L));
+        assertEquals("MEDIUM", engine.evaluate(facts, Map.of()).category());
+        facts.put("investment_inr", confirmed(1_250_000_000L));
+        assertEquals("MEDIUM", engine.evaluate(facts, Map.of()).category());
+        facts.put("investment_inr", confirmed(1_250_000_001L));
+        EvaluationResult invOver = engine.evaluate(facts, Map.of());
+        assertEquals("E", invOver.pathway());
+        assertEquals("NOT_MET", invOver.pathwayStatus());
+
+        // Turnover boundaries with micro investment
+        facts.put("investment_inr", confirmed(1 * CR));
+        facts.put("turnover_inr", confirmed(100_000_000L));
+        assertEquals("MICRO", engine.evaluate(facts, Map.of()).category());
+        facts.put("turnover_inr", confirmed(100_000_001L));
+        assertEquals("SMALL", engine.evaluate(facts, Map.of()).category());
+        facts.put("turnover_inr", confirmed(1_000_000_000L));
+        assertEquals("SMALL", engine.evaluate(facts, Map.of()).category());
+        facts.put("turnover_inr", confirmed(1_000_000_001L));
+        assertEquals("MEDIUM", engine.evaluate(facts, Map.of()).category());
+        facts.put("turnover_inr", confirmed(5_000_000_000L));
+        assertEquals("MEDIUM", engine.evaluate(facts, Map.of()).category());
+        facts.put("turnover_inr", confirmed(5_000_000_001L));
+        assertEquals("E", engine.evaluate(facts, Map.of()).pathway());
+    }
+
+    @Test
+    @DisplayName("Fail safe: unknown existing_registration_status never routes to Pathway A")
+    void unknownExistingRegistrationHaltsFailSafe() {
+        Map<String, FactValue> facts = baseFacts();
+        facts.put("existing_registration_status", confirmed("unknown"));
+        EvaluationResult res = engine.evaluate(facts, Map.of());
+        assertEquals("UNRESOLVED", res.status());
+        assertNull(res.pathway());
+        assertEquals("UNRESOLVED", res.pathwayStatus());
+        assertTrue(res.escalations().stream().anyMatch(e -> e.code().equals("ESC-UNKNOWN-REG")));
+    }
+
+    @Test
+    @DisplayName("Fail safe: negative, NaN, Infinity, non-numeric, and invalid enum values rejected")
+    void invalidInputsFailSafe() {
+        for (Object badNumber : new Object[]{-1L, Double.NaN, Double.POSITIVE_INFINITY, "abc"}) {
+            Map<String, FactValue> facts = baseFacts();
+            facts.put("turnover_inr", confirmed(badNumber));
+            EvaluationResult res = engine.evaluate(facts, Map.of());
+            assertEquals("NEED_FACTS", res.status(), "Failed for value: " + badNumber);
+            assertEquals("invalid_fact", res.missing().getFirst().type());
+            assertEquals("turnover_inr", res.missing().getFirst().key());
+        }
+
+        Map<String, FactValue> badEnum = baseFacts();
+        badEnum.put("activity_type", confirmed("manufactring"));
+        EvaluationResult enumRes = engine.evaluate(badEnum, Map.of());
+        assertEquals("NEED_FACTS", enumRes.status());
+        assertEquals("invalid_fact", enumRes.missing().getFirst().type());
+        assertEquals("activity_type", enumRes.missing().getFirst().key());
+    }
+
+    @Test
+    @DisplayName("Null facts and null flags do not throw NullPointerException")
+    void nullSafety() {
+        EvaluationResult res = engine.evaluate(null, null);
+        assertEquals("NEED_FACTS", res.status());
+        assertFalse(res.missing().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Decision order: legacy EM-II/UAM takes precedence over Pathway E (Section 4.2)")
+    void decisionOrderLegacyBeforeOutsideFold() {
+        Map<String, FactValue> facts = baseFacts();
+        facts.put("existing_registration_status", confirmed("em2"));
+        facts.put("turnover_inr", confirmed(600 * CR));
+        EvaluationResult res = engine.evaluate(facts, Map.of());
+        assertEquals("D", res.pathway());
+        assertEquals(RequirementStatus.CONDITIONAL, req(res, "REQ-UAM-MIGRATION").status());
+    }
+
+    @Test
+    @DisplayName("Informal SMALL enterprise without PAN/GSTIN stays Pathway A (not B) with PAN UNRESOLVED")
+    void informalSmallNotRoutedToUap() {
+        Map<String, FactValue> facts = baseFacts();
+        facts.put("is_informal", confirmed(true));
+        facts.put("has_pan", confirmed("false"));
+        facts.put("has_gstin", confirmed("false"));
+        facts.put("turnover_inr", confirmed(14 * CR));
+        EvaluationResult res = engine.evaluate(facts, Map.of());
+        assertEquals("A", res.pathway());
+        assertEquals("SMALL", res.category());
+        assertEquals(RequirementStatus.UNRESOLVED, req(res, "REQ-PAN").status());
+    }
+
+    @Test
+    @DisplayName("Trading activity is CONDITIONAL and non-linked Aadhaar mobile is UNRESOLVED")
+    void tradingAndNoAadhaarMobileStatuses() {
+        Map<String, FactValue> facts = baseFacts();
+        facts.put("activity_type", confirmed("trading"));
+        facts.put("signatory_mobile_linked_to_aadhaar", confirmed("no"));
+        EvaluationResult res = engine.evaluate(facts, Map.of());
+        assertEquals(RequirementStatus.CONDITIONAL, req(res, "REQ-ACTIVITY-NIC").status());
+        assertEquals(RequirementStatus.UNRESOLVED, req(res, "REQ-AADHAAR-MOBILE").status());
+    }
+
+    @Test
+    @DisplayName("Retry-count escalation triggers fire at >= 2 only")
+    void retryCountEscalations() {
+        EvaluationResult one = engine.evaluate(
+                baseFacts(),
+                Map.of("ambiguity_unresolved_attempts", 1, "low_asr_failures", 1)
+        );
+        assertTrue(one.escalations().stream().noneMatch(e -> e.code().equals("ESC-AMBIGUITY")));
+        assertTrue(one.escalations().stream().noneMatch(e -> e.code().equals("ESC-LOW-ASR")));
+
+        EvaluationResult two = engine.evaluate(
+                baseFacts(),
+                Map.of("ambiguity_unresolved_attempts", 2, "low_asr_failures", 2)
+        );
+        assertTrue(two.escalations().stream().anyMatch(e -> e.code().equals("ESC-AMBIGUITY")));
+        assertTrue(two.escalations().stream().anyMatch(e -> e.code().equals("ESC-LOW-ASR")));
+    }
+
+    @Test
+    @DisplayName("Unverified TODO-VERIFY sources are surfaced transparently and output lists are immutable")
+    void unverifiedSourcesAndImmutability() {
+        EvaluationResult res = engine.evaluate(baseFacts(), Map.of());
+        assertTrue(res.hasUnverifiedSources());
+        assertFalse(res.unverifiedSources().isEmpty());
+        assertThrows(UnsupportedOperationException.class, () -> res.requirements().clear());
+        assertThrows(UnsupportedOperationException.class, () -> res.ruleTrace().clear());
     }
 }

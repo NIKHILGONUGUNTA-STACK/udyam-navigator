@@ -1,5 +1,6 @@
 package in.udyamnavigator.core.rules;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -8,17 +9,29 @@ import java.util.Map;
  * Minimal, safe recursive-descent evaluator for YAML rule expressions.
  * Supports: or, and, not, ==, !=, >, >=, <, <=, parentheses, literals
  * (single-quoted strings, booleans, numbers), and bare context identifiers.
- * Intentionally forbids arbitrary method calls or class access.
+ * Uses BigDecimal for exact numeric comparisons and forbids arbitrary method/class access.
  */
 public final class RuleExpressionEvaluator {
     private RuleExpressionEvaluator() {}
+
+    public static void validateSyntax(String expression) {
+        if (expression == null || expression.isBlank()) {
+            throw new IllegalArgumentException("Rule expression must not be blank");
+        }
+        List<Token> tokens = tokenize(expression);
+        Parser parser = new Parser(tokens, Map.of());
+        parser.parseOr();
+        if (!parser.atEnd()) {
+            throw new IllegalArgumentException("Unexpected token in rule expression: " + parser.peek().value);
+        }
+    }
 
     public static boolean evaluate(String expression, Map<String, Object> context) {
         if (expression == null || expression.isBlank()) {
             return false;
         }
         List<Token> tokens = tokenize(expression);
-        Parser parser = new Parser(tokens, context);
+        Parser parser = new Parser(tokens, context == null ? Map.of() : context);
         Object result = parser.parseOr();
         if (!parser.atEnd()) {
             throw new IllegalArgumentException("Unexpected token in rule expression: " + parser.peek().value);
@@ -65,7 +78,14 @@ public final class RuleExpressionEvaluator {
             } else if (Character.isDigit(c) || (c == '-' && i + 1 < n && Character.isDigit(expr.charAt(i + 1)))) {
                 int start = i;
                 i++;
+                boolean seenDot = false;
                 while (i < n && (Character.isDigit(expr.charAt(i)) || expr.charAt(i) == '.')) {
+                    if (expr.charAt(i) == '.') {
+                        if (seenDot) {
+                            throw new IllegalArgumentException("Invalid numeric literal in: " + expr);
+                        }
+                        seenDot = true;
+                    }
                     i++;
                 }
                 tokens.add(new Token(TokenType.NUMBER, expr.substring(start, i)));
@@ -164,7 +184,7 @@ public final class RuleExpressionEvaluator {
                 }
                 case NUMBER -> {
                     consume();
-                    yield tok.value.contains(".") ? Double.parseDouble(tok.value) : Long.parseLong(tok.value);
+                    yield new BigDecimal(tok.value);
                 }
                 case IDENT -> {
                     consume();
@@ -201,16 +221,17 @@ public final class RuleExpressionEvaluator {
         if ("!=".equals(op)) {
             return !equalsLoose(left, right);
         }
-        if (left == null || right == null) {
+        BigDecimal l = toBigDecimalOrNull(left);
+        BigDecimal r = toBigDecimalOrNull(right);
+        if (l == null || r == null) {
             return false;
         }
-        double l = toDouble(left);
-        double r = toDouble(right);
+        int cmp = l.compareTo(r);
         return switch (op) {
-            case ">" -> l > r;
-            case ">=" -> l >= r;
-            case "<" -> l < r;
-            case "<=" -> l <= r;
+            case ">" -> cmp > 0;
+            case ">=" -> cmp >= 0;
+            case "<" -> cmp < 0;
+            case "<=" -> cmp <= 0;
             default -> throw new IllegalArgumentException("Unsupported operator: " + op);
         };
     }
@@ -219,8 +240,10 @@ public final class RuleExpressionEvaluator {
         if (left == null || right == null) {
             return left == right;
         }
-        if (left instanceof Number ln && right instanceof Number rn) {
-            return Double.compare(ln.doubleValue(), rn.doubleValue()) == 0;
+        BigDecimal lNum = toBigDecimalOrNull(left);
+        BigDecimal rNum = toBigDecimalOrNull(right);
+        if (left instanceof Number && right instanceof Number && lNum != null && rNum != null) {
+            return lNum.compareTo(rNum) == 0;
         }
         if (left instanceof Boolean lb && right instanceof Boolean rb) {
             return lb.equals(rb);
@@ -228,10 +251,27 @@ public final class RuleExpressionEvaluator {
         return String.valueOf(left).equalsIgnoreCase(String.valueOf(right));
     }
 
-    private static double toDouble(Object value) {
-        if (value instanceof Number n) {
-            return n.doubleValue();
+    private static BigDecimal toBigDecimalOrNull(Object value) {
+        if (value == null) {
+            return null;
         }
-        return Double.parseDouble(String.valueOf(value));
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof Integer || value instanceof Long || value instanceof Short || value instanceof Byte) {
+            return BigDecimal.valueOf(((Number) value).longValue());
+        }
+        if (value instanceof Float || value instanceof Double) {
+            double d = ((Number) value).doubleValue();
+            if (!Double.isFinite(d)) {
+                return null;
+            }
+            return BigDecimal.valueOf(d);
+        }
+        try {
+            return new BigDecimal(String.valueOf(value).trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 }

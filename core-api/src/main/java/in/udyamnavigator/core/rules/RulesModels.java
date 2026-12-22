@@ -1,10 +1,14 @@
 package in.udyamnavigator.core.rules;
 
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
+
 import java.util.List;
 import java.util.Map;
 
 /**
  * Immutable data records for the YAML-driven deterministic rules engine.
+ * Response records serialize to snake_case to match docs/build-brief.md Section 4.4.
  */
 public final class RulesModels {
     private RulesModels() {}
@@ -16,6 +20,7 @@ public final class RulesModels {
         UNRESOLVED
     }
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record FactValue(
             Object value,
             String source,
@@ -23,12 +28,18 @@ public final class RulesModels {
             boolean confirmed
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record SourceRef(
             String id,
             String title,
             String url,
             String effectiveDate
-    ) {}
+    ) {
+        public boolean isUnverified() {
+            return (url != null && url.contains("TODO-VERIFY"))
+                    || (effectiveDate != null && effectiveDate.contains("TODO-VERIFY"));
+        }
+    }
 
     public record RequiredFactSpec(
             String key,
@@ -98,11 +109,13 @@ public final class RulesModels {
             Map<String, Map<String, Object>> questions
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record CategoryBasis(
             String byInvestment,
             String byTurnover
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record RequirementResult(
             String id,
             String label,
@@ -111,12 +124,14 @@ public final class RulesModels {
             SourceRef source
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record MissingItem(
             String type,
             String key,
             String questionId
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record EscalationResult(
             String code,
             String severity,
@@ -125,6 +140,7 @@ public final class RulesModels {
             String suggestedQuestion
     ) {}
 
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record EvaluationResult(
             String rulesVersion,
             String status,
@@ -135,6 +151,8 @@ public final class RulesModels {
             List<RequirementResult> requirements,
             List<MissingItem> missing,
             List<EscalationResult> escalations,
+            List<String> unverifiedSources,
+            boolean hasUnverifiedSources,
             List<String> ruleTrace,
             List<String> ruleIds,
             String disclaimer
