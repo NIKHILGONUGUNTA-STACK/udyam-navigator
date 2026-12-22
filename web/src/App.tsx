@@ -541,7 +541,7 @@ export function App() {
 
                     {session.evaluation.has_unverified_sources && (
                       <p className="mt-2 text-xs text-conditional">
-                        Pending official PDF verification (`TODO-VERIFY`):{" "}
+                        Pending official PDF verification (TODO-VERIFY):{" "}
                         {session.evaluation.unverified_sources.join(", ")}
                       </p>
                     )}

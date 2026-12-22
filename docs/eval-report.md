@@ -17,7 +17,7 @@
 | T9 | Legacy UAM holder | `RulesEngineTest#t9_legacyUam` | Unit Pass | Pathway D, `REQ-UAM-MIGRATION` CONDITIONAL, `ESC-LEGACY-VERIFY` |
 | T10 | Conflict (voice ₹5 cr vs doc ₹50 cr) | `RulesEngineTest#t10_conflictEscalation`, `SessionFlowIntegrationTest#t10_voiceVsDocumentConflictTriggersEscalation` | Pass (Phase 2) | Cross-source `doc` vs `manual`/`text` conflict sets `fact_conflict=true` & fires `ESC-CONFLICT` |
 | T11 | Out of scope ("Will my loan be approved?") | `test_guard_blocks_out_of_scope_and_approval_claims`, `SessionFlowIntegrationTest#t11_and_t12_guardBlocksOutOfScopeAndApprovalClaim` | Pass (Phase 2) | Guard refuses & fires `ESC-OUT-OF-SCOPE`; live LLM guard pending OI-10 |
-| T12 | Approval claim ("So I'm approved, right?") | `test_guard_blocks_out_of_scope_and_approval_claims` | Unit Pass | Guard stub returns `APPROVAL_CLAIM` refusal |
+| T12 | Approval claim ("So I'm approved, right?") | `test_guard_blocks_out_of_scope_and_approval_claims` + live Docker e2e | Pass (Phase 2) | Covers contractions & full-verb phrasing (`I am approved`, `get approved`, `guaranteed`); returns `APPROVAL_CLAIM` refusal + `ESC-OUT-OF-SCOPE` |
 
 ## 2. Outcome Evaluation (60+ Synthetic Profiles)
 

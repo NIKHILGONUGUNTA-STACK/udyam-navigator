@@ -40,7 +40,12 @@ app = FastAPI(
 )
 
 _APPROVAL_RE = re.compile(
-    r"\b(am i approved|i'm approved|is it approved|will it be approved|guaranteed|certif(?:y|ied))\b",
+    r"\b("
+    r"am i approved|i(?:'m| am) approved|so i(?:'m| am) (?:approved|registered|certified)"
+    r"|is (?:it|this|my (?:registration|application|udyam|business)) approved"
+    r"|will (?:it|this|my (?:registration|application|udyam)) (?:be|get) approved"
+    r"|you approved|guaranteed?|approval guarantee|certif(?:y|ied|icate of approval)"
+    r")\b",
     re.IGNORECASE,
 )
 _OUT_OF_SCOPE_RE = re.compile(

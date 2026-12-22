@@ -110,8 +110,15 @@ def test_guard_blocks_out_of_scope_and_approval_claims() -> None:
     assert r1.json()["allowed"] is False
     assert r1.json()["escalate"] is True
 
-    # T12: approval claim
-    r2 = client.post("/guard", json={"text": "So I'm approved, right?"})
-    assert r2.status_code == 200
-    assert r2.json()["allowed"] is False
-    assert r2.json()["category"] == "APPROVAL_CLAIM"
+    # T12: approval claim variants (contraction, full verb, indirect phrasing)
+    for phrase in (
+        "So I'm approved, right?",
+        "So I am approved, right?",
+        "Will my registration get approved?",
+        "Is my Udyam approved?",
+        "Is approval guaranteed?",
+    ):
+        r2 = client.post("/guard", json={"text": phrase})
+        assert r2.status_code == 200, phrase
+        assert r2.json()["allowed"] is False, phrase
+        assert r2.json()["category"] == "APPROVAL_CLAIM", phrase
