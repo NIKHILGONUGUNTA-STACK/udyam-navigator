@@ -115,6 +115,7 @@ docker compose up --build
 
 - [docs/build-brief.md](docs/build-brief.md) — Complete specification
 - [docs/architecture.md](docs/architecture.md) — Architecture and API contract
+- [docs/system-design.md](docs/system-design.md) — Tech stack, architecture diagrams, and system design at scale
 - [docs/open-items.md](docs/open-items.md) — Items marked `TODO-VERIFY`
 - [docs/eval-report.md](docs/eval-report.md) — Evaluation methodology and results
 - [docs/cost-model.md](docs/cost-model.md) — Unit economics and latency tracking

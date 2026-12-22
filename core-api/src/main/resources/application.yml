@@ -5,9 +5,9 @@ spring:
   application:
     name: udyam-navigator-core-api
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/udyam_navigator}
-    username: ${DATABASE_USERNAME:udyam}
-    password: ${DATABASE_PASSWORD:udyam_local_dev_change_me}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate

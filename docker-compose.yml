@@ -4,15 +4,15 @@ services:
     container_name: udyam-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-udyam_navigator}
-      POSTGRES_USER: ${POSTGRES_USER:-udyam}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-udyam_local_dev_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-udyam} -d ${POSTGRES_DB:-udyam_navigator}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?POSTGRES_USER must be set in .env} -d ${POSTGRES_DB:?POSTGRES_DB must be set in .env}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -31,7 +31,7 @@ services:
       LLM_EXTRACTION_MODEL: ${LLM_EXTRACTION_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
       LLM_EXPLANATION_MODEL: ${LLM_EXPLANATION_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
       LLM_GUARD_MODEL: ${LLM_GUARD_MODEL:-TODO-VERIFY-PIN-MODEL-ID}
-      PG_DSN: postgresql://${POSTGRES_USER:-udyam}:${POSTGRES_PASSWORD:-udyam_local_dev_change_me}@postgres:5432/${POSTGRES_DB:-udyam_navigator}
+      PG_DSN: postgresql://${POSTGRES_USER:?POSTGRES_USER must be set in .env}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB must be set in .env}
       CORPUS_DIR: /app/corpus
     volumes:
       - ./corpus:/app/corpus:ro
@@ -54,9 +54,9 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: ${CORE_API_PORT:-8080}
-      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-udyam_navigator}
-      DATABASE_USERNAME: ${POSTGRES_USER:-udyam}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-udyam_local_dev_change_me}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      DATABASE_USERNAME: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       AI_SERVICE_URL: http://ai-service:8000
       RULES_DIR: /app/rules
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
