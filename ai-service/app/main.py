@@ -70,15 +70,16 @@ def _heuristic_extract(transcript: str, language: str) -> ExtractResponse:
     unclear: list[str] = []
     flags: dict[str, bool] = {}
 
-    # Named financial fields: look for keyword window before/after INR amounts.
-    for key, patterns in (
-        ("turnover_inr", (r"turnover\D{0,25}", r"sales\D{0,25}")),
-        ("investment_inr", (r"investment\D{0,25}", r"plant\D{0,35}", r"equipment\D{0,25}")),
+    # Named financial fields: split into short clauses so word-only Indic amounts
+    # (e.g. "ek crore chaar lakh") never bleed into the next field's digits.
+    clauses = re.split(r"[,;]+|\band\b|\bmariyu\b|\baur\b", lower)
+    for key, keywords in (
+        ("turnover_inr", ("turnover", "sales")),
+        ("investment_inr", ("investment", "plant", "equipment")),
     ):
-        for pat in patterns:
-            m = re.search(pat + r"(\d[\d\.\s]*(?:crores?|cr\.?|lakhs?|lacs?|lakshalu|karod|karor)?|\w+\s+(?:crores?|cr\.?|lakhs?|lacs?|lakshalu)(?:\s+\w+\s+(?:lakhs?|lacs?))?)", lower)
-            if m:
-                amounts = extract_inr_amounts(m.group(0))
+        for clause in clauses:
+            if any(re.search(rf"\b{kw}\b", clause) for kw in keywords):
+                amounts = extract_inr_amounts(clause)
                 if amounts:
                     facts[key] = FactValue(
                         value=amounts[0],

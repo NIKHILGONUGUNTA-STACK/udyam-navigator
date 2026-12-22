@@ -24,10 +24,30 @@ def test_masking_last_four() -> None:
 
 def test_number_normalizer_indian_and_codemixed() -> None:
     assert parse_single_inr_amount("14 cr") == 140_000_000
+    assert parse_single_inr_amount("₹14 crore") == 140_000_000
+    assert parse_single_inr_amount("₹2.5cr") == 25_000_000
     assert parse_single_inr_amount("2.5 crore") == 25_000_000
+    assert parse_single_inr_amount("10.01 crore") == 100_100_000
     assert parse_single_inr_amount("80 lakh") == 8_000_000
     assert parse_single_inr_amount("ek crore chaar lakh") == 10_400_000
     assert parse_single_inr_amount("pathi lakshalu") == 1_000_000
+    assert parse_single_inr_amount("") is None
+    assert parse_single_inr_amount("garment shop") is None
+
+
+def test_mock_extract_word_amounts_do_not_bleed_across_fields() -> None:
+    resp = client.post(
+        "/extract",
+        json={
+            "transcript": "Mera turnover ek crore chaar lakh hai, investment 1 crore.",
+            "language": "hi-en",
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["detected_language"] == "hi-en"
+    assert data["facts"]["turnover_inr"]["value"] == 10_400_000
+    assert data["facts"]["investment_inr"]["value"] == 10_000_000
 
 
 def test_mock_extract_telugu_english_demo_utterance() -> None:
