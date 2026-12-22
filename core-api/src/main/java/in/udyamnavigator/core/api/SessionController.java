@@ -1,0 +1,65 @@
+package in.udyamnavigator.core.api;
+
+import in.udyamnavigator.core.api.ApiModels.*;
+import in.udyamnavigator.core.rules.RulesModels.EvaluationResult;
+import in.udyamnavigator.core.service.SessionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+public class SessionController {
+    private final SessionService sessionService;
+
+    public SessionController(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
+
+    @PostMapping("/sessions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SessionViewDto createSession(@Valid @RequestBody(required = false) CreateSessionRequest req) {
+        return sessionService.createSession(req);
+    }
+
+    @GetMapping("/sessions/{id}")
+    public SessionViewDto getSession(@PathVariable UUID id) {
+        return sessionService.getSession(id);
+    }
+
+    @PostMapping("/sessions/{id}/utterances")
+    public SessionViewDto submitUtterance(
+            @PathVariable UUID id,
+            @Valid @RequestBody UtteranceRequest req
+    ) {
+        return sessionService.submitUtterance(id, req);
+    }
+
+    @PutMapping("/sessions/{id}/facts/{key}")
+    public SessionViewDto upsertFact(
+            @PathVariable UUID id,
+            @PathVariable String key,
+            @Valid @RequestBody FactUpdateRequest req
+    ) {
+        return sessionService.upsertFact(id, key, req);
+    }
+
+    @GetMapping("/sessions/{id}/evaluation")
+    public EvaluationResult getEvaluation(@PathVariable UUID id) {
+        return sessionService.getEvaluation(id);
+    }
+
+    @GetMapping("/sessions/{id}/audit")
+    public List<AuditRecordDto> getAudit(@PathVariable UUID id) {
+        return sessionService.getAudit(id);
+    }
+
+    @PostMapping("/profiles/import")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SessionViewDto importProfile(@Valid @RequestBody ImportProfileRequest req) {
+        return sessionService.importProfile(req);
+    }
+}
