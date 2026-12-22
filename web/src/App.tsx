@@ -1,37 +1,198 @@
+import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
+import {
+  createSession,
+  getAudit,
+  getHealth,
+  importProfile,
+  submitUtterance,
+  updateFact,
+} from "./api";
 import { DisclaimerBanner } from "./components/DisclaimerBanner";
 import { StatusTag } from "./components/StatusTag";
-import type { LanguageCode } from "./types";
+import type { AuditRecord, FactValue, LanguageCode, SessionView } from "./types";
 
-const LANGUAGES: Array<{ code: LanguageCode; label: string; speakLabel: string }> = [
-  { code: "en", label: "English", speakLabel: "Speak" },
-  { code: "hi", label: "हिन्दी", speakLabel: "बोलें" },
-  { code: "te", label: "తెలుగు", speakLabel: "మాట్లాడండి" },
+const LANGUAGES: Array<{ code: LanguageCode; label: string }> = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "te", label: "తెలుగు" },
 ];
+
+const FACT_LABELS: Record<string, string> = {
+  existing_registration_status: "Existing registration",
+  entity_type: "Entity type",
+  has_pan: "Has PAN",
+  has_gstin: "Has GSTIN",
+  activity_type: "Activity type",
+  investment_inr: "Investment (INR)",
+  turnover_inr: "Turnover (INR)",
+  signatory_mobile_linked_to_aadhaar: "Signatory mobile linked to Aadhaar",
+  is_informal: "Informal micro-enterprise",
+};
+
+const FACT_ORDER = Object.keys(FACT_LABELS);
+
+const ENUM_OPTIONS: Record<string, string[]> = {
+  existing_registration_status: ["none", "udyam", "uam", "em2", "unknown"],
+  entity_type: [
+    "proprietorship",
+    "partnership",
+    "huf",
+    "company",
+    "llp",
+    "cooperative",
+    "trust",
+    "other",
+    "unknown",
+  ],
+  has_pan: ["true", "false", "unknown"],
+  has_gstin: ["true", "false", "unknown"],
+  activity_type: ["manufacturing", "services", "trading", "unknown"],
+  signatory_mobile_linked_to_aadhaar: ["yes", "no", "unknown"],
+  is_informal: ["true", "false"],
+};
+
+function formatFactValue(key: string, value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (key === "investment_inr" || key === "turnover_inr") {
+    const num = Number(value);
+    if (!Number.isNaN(num)) {
+      const cr = num / 10_000_000;
+      return `₹${Number(cr.toFixed(2))} cr (₹${num.toLocaleString("en-IN")})`;
+    }
+  }
+  return String(value);
+}
+
+function parseFactInput(key: string, raw: string): unknown {
+  if (key === "is_informal") return raw === "true";
+  if (key === "investment_inr" || key === "turnover_inr") {
+    const num = Number(raw);
+    return Number.isFinite(num) ? Math.round(num) : raw;
+  }
+  return raw;
+}
 
 export function App() {
   const [language, setLanguage] = useState<LanguageCode>("en");
   const [apiStatus, setApiStatus] = useState<string>("checking...");
   const [rulesVersion, setRulesVersion] = useState<string>("—");
+  const [session, setSession] = useState<SessionView | null>(null);
+  const [audit, setAudit] = useState<AuditRecord[]>([]);
+  const [rightTab, setRightTab] = useState<"result" | "audit">("result");
+  const [inputText, setInputText] = useState<string>("");
+  const [businessLabel, setBusinessLabel] = useState<string>("");
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState<string>("");
+  const [importJson, setImportJson] = useState<string>("");
+  const [showImport, setShowImport] = useState<boolean>(false);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/health")
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.statusText)))
+    getHealth()
       .then((data) => {
         setApiStatus(data.status === "ok" ? "connected" : "unavailable");
-        if (data.rules_version) {
-          setRulesVersion(data.rules_version);
-        }
+        if (data.rules_version) setRulesVersion(data.rules_version);
       })
-      .catch(() => setApiStatus("offline (start core-api on :8080)"));
+      .catch(() => setApiStatus("offline"));
   }, []);
 
-  const currentLang = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
+  async function refreshAudit(sessionId: string) {
+    try {
+      const records = await getAudit(sessionId);
+      setAudit(records);
+    } catch {
+      // keep existing audit view
+    }
+  }
+
+  async function handleStartSession() {
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await createSession(language, businessLabel.trim() || undefined);
+      setSession(created);
+      setRulesVersion(created.rules_version);
+      setRightTab("result");
+      await refreshAudit(created.session_id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start session");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSendText(e: FormEvent) {
+    e.preventDefault();
+    if (!session || !inputText.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await submitUtterance(session.session_id, inputText.trim(), language);
+      setSession(updated);
+      setInputText("");
+      await refreshAudit(updated.session_id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit message");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleConfirmFact(key: string, value: unknown, resolveConflict = false) {
+    if (!session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await updateFact(session.session_id, key, {
+        value,
+        source: "manual",
+        confidence: 1.0,
+        confirmed: true,
+        resolve_conflict: resolveConflict,
+      });
+      setSession(updated);
+      setEditingKey(null);
+      await refreshAudit(updated.session_id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update fact");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleImportProfile(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const parsed = JSON.parse(importJson) as {
+        language?: string;
+        business_label?: string;
+        facts: Record<string, FactValue>;
+        flags?: Record<string, unknown>;
+      };
+      const created = await importProfile({
+        language: parsed.language || language,
+        business_label: parsed.business_label,
+        facts: parsed.facts,
+        flags: parsed.flags,
+      });
+      setSession(created);
+      setShowImport(false);
+      await refreshAudit(created.session_id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid profile JSON");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-bg text-ink">
       <header className="border-b border-line bg-bg">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
           <div>
             <h1 className="text-[24px] font-semibold leading-tight text-ink">
               Udyam Navigator
@@ -40,82 +201,561 @@ export function App() {
               Guidance tool — does not file or approve registrations.
             </p>
           </div>
-          <div className="text-right text-xs text-muted">
-            <div>API: {apiStatus}</div>
-            <div>Rules: {rulesVersion}</div>
+          <div className="flex items-center gap-4 text-xs text-muted">
+            <div>
+              <div>API: {apiStatus}</div>
+              <div>Rules: {rulesVersion}</div>
+            </div>
+            {session && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSession(null);
+                  setAudit([]);
+                  setError(null);
+                }}
+                className="min-h-[44px] rounded border border-ink bg-bg px-3 text-sm font-medium text-ink"
+              >
+                New session
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
-        {/* Left column: Start / Conversation */}
-        <section className="space-y-4 rounded border border-line p-4">
-          <h2 className="text-[18px] font-semibold text-ink">Start</h2>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 rounded border border-unresolved bg-surface p-3 text-sm text-unresolved"
+          >
+            {error}
+          </div>
+        )}
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Language selector">
-            {LANGUAGES.map((lang) => {
-              const selected = lang.code === language;
-              return (
+        {!session ? (
+          <section className="mx-auto max-w-xl space-y-4 rounded border border-line p-5">
+            <h2 className="text-[18px] font-semibold text-ink">Start a Guidance Session</h2>
+            <p className="text-base text-muted">
+              Choose your language and enter synthetic business details to determine the Udyam
+              pathway, requirement statuses, and audit trace.
+            </p>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Language selector">
+              {LANGUAGES.map((lang) => {
+                const selected = lang.code === language;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => setLanguage(lang.code)}
+                    aria-pressed={selected}
+                    className={`min-h-[44px] rounded border px-4 py-2 text-base font-medium ${
+                      selected
+                        ? "border-primary bg-primary text-white"
+                        : "border-ink bg-bg text-ink"
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <label htmlFor="biz-label" className="mb-1 block text-sm font-medium text-ink">
+                Synthetic business name (optional)
+              </label>
+              <input
+                id="biz-label"
+                type="text"
+                value={businessLabel}
+                onChange={(e) => setBusinessLabel(e.target.value)}
+                placeholder="e.g., Synthetic Garment Shop"
+                className="min-h-[44px] w-full rounded border border-line px-3 py-2 text-base text-ink"
+              />
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleStartSession}
+                className="min-h-[48px] rounded border border-primary bg-primary px-6 py-3 text-base font-semibold text-white disabled:opacity-60"
+              >
+                {busy ? "Starting..." : "Start (Type instead)"}
+              </button>
+              <button
+                type="button"
+                disabled
+                title="Live voice intake arrives in Phase 4"
+                className="min-h-[48px] rounded border border-line bg-surface px-5 py-3 text-base font-medium text-muted"
+              >
+                Speak (Phase 4)
+              </button>
+            </div>
+
+            <div className="border-t border-line pt-3">
+              <button
+                type="button"
+                onClick={() => setShowImport((v) => !v)}
+                className="min-h-[44px] text-sm text-ink underline underline-offset-4"
+              >
+                {showImport ? "Hide profile import" : "Import synthetic JSON profile"}
+              </button>
+              {showImport && (
+                <form onSubmit={handleImportProfile} className="mt-2 space-y-2">
+                  <textarea
+                    rows={6}
+                    value={importJson}
+                    onChange={(e) => setImportJson(e.target.value)}
+                    placeholder='{"business_label":"Synthetic Mill","facts":{"existing_registration_status":{"value":"none","source":"manual","confidence":1,"confirmed":true}}}'
+                    className="w-full rounded border border-line p-2 font-mono text-xs text-ink"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="min-h-[44px] rounded border border-ink bg-bg px-4 text-sm font-medium text-ink"
+                  >
+                    Import &amp; Evaluate
+                  </button>
+                </form>
+              )}
+            </div>
+          </section>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Left column: Conversation & Clarification Loop */}
+            <section className="space-y-4 rounded border border-line p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                <div>
+                  <h2 className="text-[18px] font-semibold text-ink">Conversation</h2>
+                  <p className="text-xs text-muted">
+                    State: <strong className="text-ink">{session.workflow_state}</strong> · Session{" "}
+                    {session.session_id.slice(0, 8)}
+                  </p>
+                </div>
+                <div className="flex gap-1" role="group" aria-label="Switch language">
+                  {LANGUAGES.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => setLanguage(l.code)}
+                      aria-pressed={language === l.code}
+                      className={`min-h-[36px] rounded border px-2 text-xs font-medium ${
+                        language === l.code
+                          ? "border-primary bg-primary text-white"
+                          : "border-line bg-bg text-ink"
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {session.guard_notice && !session.guard_notice.allowed && (
+                <div
+                  role="alert"
+                  className="rounded border border-unresolved bg-surface p-3 text-sm text-unresolved"
+                >
+                  <strong>Guard ({session.guard_notice.category}):</strong>{" "}
+                  {session.guard_notice.reply}
+                </div>
+              )}
+
+              {session.ai_unavailable && (
+                <div className="rounded border border-conditional bg-surface p-3 text-sm text-conditional">
+                  AI extraction service is unreachable — enter or confirm facts directly in the
+                  Facts panel.
+                </div>
+              )}
+
+              <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
+                {session.messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`rounded border p-3 text-sm ${
+                      m.role === "user"
+                        ? "ml-6 border-ink bg-surface text-ink"
+                        : "mr-6 border-line bg-bg text-ink"
+                    }`}
+                  >
+                    <div className="mb-1 text-[11px] uppercase tracking-wide text-muted">
+                      {m.role} · {m.language}
+                    </div>
+                    <div>{m.text}</div>
+                  </div>
+                ))}
+              </div>
+
+              {session.next_question && session.next_question.mode === "confirm" && (
+                <div className="space-y-2 rounded border border-ink bg-surface p-3">
+                  <p className="text-sm font-medium text-ink">{session.next_question.prompt}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        handleConfirmFact(
+                          session.next_question!.fact_key,
+                          session.next_question!.candidate_value
+                        )
+                      }
+                      className="min-h-[44px] rounded border border-primary bg-primary px-4 text-sm font-semibold text-white"
+                    >
+                      Yes, correct
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingKey(session.next_question!.fact_key);
+                        setEditValue(String(session.next_question!.candidate_value ?? ""));
+                      }}
+                      className="min-h-[44px] rounded border border-ink bg-bg px-4 text-sm font-medium text-ink"
+                    >
+                      No, edit
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSendText} className="space-y-2">
+                <label htmlFor="utterance-input" className="sr-only">
+                  Reply in text
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="utterance-input"
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder="Type answer (e.g., turnover 8 crore, investment 1 crore)..."
+                    className="min-h-[44px] flex-1 rounded border border-line px-3 py-2 text-base text-ink"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy || !inputText.trim()}
+                    className="min-h-[44px] rounded border border-primary bg-primary px-5 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    Send
+                  </button>
+                </div>
+                <p className="text-xs text-muted">
+                  Synthetic data only. Do not enter real Aadhaar, PAN, bank, or phone numbers.
+                </p>
+              </form>
+            </section>
+
+            {/* Right column: Facts, Evaluation Result, and Read-Only Audit */}
+            <section className="space-y-4 rounded border border-line p-4">
+              <div className="flex gap-2 border-b border-line pb-2">
                 <button
-                  key={lang.code}
                   type="button"
-                  onClick={() => setLanguage(lang.code)}
-                  aria-pressed={selected}
-                  className={`min-h-[44px] rounded border px-4 py-2 text-base font-medium ${
-                    selected
+                  onClick={() => setRightTab("result")}
+                  className={`min-h-[44px] rounded border px-4 text-sm font-medium ${
+                    rightTab === "result"
                       ? "border-primary bg-primary text-white"
-                      : "border-ink bg-bg text-ink"
+                      : "border-line bg-bg text-ink"
                   }`}
                 >
-                  {lang.label}
+                  Facts &amp; Result
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRightTab("audit");
+                    void refreshAudit(session.session_id);
+                  }}
+                  className={`min-h-[44px] rounded border px-4 text-sm font-medium ${
+                    rightTab === "audit"
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-bg text-ink"
+                  }`}
+                >
+                  Audit ({audit.length})
+                </button>
+              </div>
 
-          <p className="text-base text-muted">
-            Speak your business details in English, Hindi, Telugu, or code-mixed speech to see
-            your Udyam registration pathway, checklist, and mock draft.
-          </p>
+              {rightTab === "result" ? (
+                <div className="space-y-4">
+                  {session.last_diff.length > 0 && (
+                    <div className="rounded border border-conditional bg-surface p-3 text-sm text-ink">
+                      <strong>Updated after fact change:</strong>
+                      <ul className="mt-1 list-disc pl-5 text-xs">
+                        {session.last_diff.map((d) => (
+                          <li key={d.field}>
+                            {d.field}: {d.before ?? "—"} → <strong>{d.after ?? "—"}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              className="min-h-[48px] rounded border border-primary bg-primary px-6 py-3 text-base font-semibold text-white"
-            >
-              {currentLang.speakLabel}
-            </button>
-            <button
-              type="button"
-              className="min-h-[44px] px-2 text-base text-ink underline underline-offset-4"
-            >
-              Type instead
-            </button>
-          </div>
-        </section>
+                  {session.evaluation.escalations.length > 0 && (
+                    <div
+                      role="alert"
+                      className="space-y-1 rounded border border-unresolved bg-surface p-3 text-sm text-unresolved"
+                    >
+                      <strong>Escalations triggered:</strong>
+                      <ul className="list-disc pl-5 text-xs text-ink">
+                        {session.evaluation.escalations.map((esc) => (
+                          <li key={esc.code}>
+                            <strong>{esc.code}</strong> ({esc.severity}): {esc.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-        {/* Right column: Status legend / Phase 0 preview */}
-        <section className="space-y-4 rounded border border-line p-4">
-          <h2 className="text-[18px] font-semibold text-ink">Requirement Status Key</h2>
-          <p className="text-sm text-muted">
-            Every requirement is evaluated deterministically from versioned YAML rules and shown
-            with both a glyph and a label.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <StatusTag status="APPLICABLE" />
-            <StatusTag status="CONDITIONAL" />
-            <StatusTag status="INAPPLICABLE" />
-            <StatusTag status="UNRESOLVED" />
+                  {/* Evaluation summary */}
+                  <div className="rounded border border-line bg-surface p-3">
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div>
+                        <span className="text-xs text-muted">Status</span>
+                        <div className="font-semibold text-ink">{session.evaluation.status}</div>
+                      </div>
+                      <div>
+                        <span className="text-xs text-muted">Pathway</span>
+                        <div className="font-semibold text-ink">
+                          {session.evaluation.pathway
+                            ? `${session.evaluation.pathway} (${session.evaluation.pathway_status})`
+                            : "—"}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-xs text-muted">Category</span>
+                        <div className="font-semibold text-ink">
+                          {session.evaluation.category ?? "—"}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-xs text-muted">Composite basis</span>
+                        <div className="text-xs text-ink">
+                          {session.evaluation.category_basis
+                            ? `Inv: ${session.evaluation.category_basis.by_investment} / TO: ${session.evaluation.category_basis.by_turnover}`
+                            : "—"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {session.evaluation.has_unverified_sources && (
+                      <p className="mt-2 text-xs text-conditional">
+                        Pending official PDF verification (`TODO-VERIFY`):{" "}
+                        {session.evaluation.unverified_sources.join(", ")}
+                      </p>
+                    )}
+
+                    <details className="mt-2 text-xs">
+                      <summary className="cursor-pointer font-medium text-ink">
+                        Rule trace ({session.evaluation.rule_trace.length} steps)
+                      </summary>
+                      <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-muted">
+                        {session.evaluation.rule_trace.map((line, idx) => (
+                          <li key={idx}>{line}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  </div>
+
+                  {/* Facts table */}
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold text-ink">Business Facts</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse border border-line text-sm">
+                        <thead className="bg-surface text-left text-xs text-muted">
+                          <tr>
+                            <th className="border border-line px-2 py-1.5">Fact</th>
+                            <th className="border border-line px-2 py-1.5">Value</th>
+                            <th className="border border-line px-2 py-1.5">State</th>
+                            <th className="border border-line px-2 py-1.5">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {FACT_ORDER.map((key) => {
+                            const fv = session.facts[key];
+                            const isEditing = editingKey === key;
+                            return (
+                              <tr key={key}>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  {FACT_LABELS[key]}
+                                </td>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  {isEditing ? (
+                                    ENUM_OPTIONS[key] ? (
+                                      <select
+                                        value={editValue}
+                                        onChange={(e) => setEditValue(e.target.value)}
+                                        className="rounded border border-line px-1 py-1 text-xs"
+                                      >
+                                        <option value="">Select...</option>
+                                        {ENUM_OPTIONS[key].map((opt) => (
+                                          <option key={opt} value={opt}>
+                                            {opt}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        step={1}
+                                        value={editValue}
+                                        onChange={(e) => setEditValue(e.target.value)}
+                                        placeholder="INR (e.g. 140000000)"
+                                        className="w-32 rounded border border-line px-1 py-1 text-xs"
+                                      />
+                                    )
+                                  ) : (
+                                    <div>
+                                      <div>{fv ? formatFactValue(key, fv.value) : "—"}</div>
+                                      {fv && (
+                                        <div className="text-[11px] text-muted">
+                                          {fv.source} · {Math.round(fv.confidence * 100)}%
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  {fv?.confirmed ? (
+                                    <span className="text-applicable">✓ Confirmed</span>
+                                  ) : fv ? (
+                                    <span className="text-conditional">◐ Unconfirmed</span>
+                                  ) : (
+                                    <span className="text-muted">Missing</span>
+                                  )}
+                                </td>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  {isEditing ? (
+                                    <div className="flex gap-1">
+                                      <button
+                                        type="button"
+                                        disabled={busy || !editValue}
+                                        onClick={() =>
+                                          handleConfirmFact(
+                                            key,
+                                            parseFactInput(key, editValue),
+                                            Boolean(session.flags.fact_conflict)
+                                          )
+                                        }
+                                        className="rounded border border-primary bg-primary px-2 py-1 text-[11px] text-white"
+                                      >
+                                        Save
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingKey(null)}
+                                        className="rounded border border-line px-2 py-1 text-[11px]"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div className="flex gap-1">
+                                      {fv && !fv.confirmed && (
+                                        <button
+                                          type="button"
+                                          disabled={busy}
+                                          onClick={() => handleConfirmFact(key, fv.value)}
+                                          className="rounded border border-primary bg-primary px-2 py-1 text-[11px] text-white"
+                                        >
+                                          Confirm
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingKey(key);
+                                          setEditValue(fv?.value != null ? String(fv.value) : "");
+                                        }}
+                                        className="rounded border border-ink px-2 py-1 text-[11px] text-ink"
+                                      >
+                                        Edit
+                                      </button>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Requirements table */}
+                  {session.evaluation.requirements.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 text-sm font-semibold text-ink">Requirements</h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full border-collapse border border-line text-sm">
+                          <thead className="bg-surface text-left text-xs text-muted">
+                            <tr>
+                              <th className="border border-line px-2 py-1.5">Requirement</th>
+                              <th className="border border-line px-2 py-1.5">Status</th>
+                              <th className="border border-line px-2 py-1.5">Reason &amp; Source</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {session.evaluation.requirements.map((r) => (
+                              <tr key={r.id}>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  <div className="font-medium text-ink">{r.label}</div>
+                                  <div className="text-[11px] text-muted">{r.id}</div>
+                                </td>
+                                <td className="border border-line px-2 py-1.5">
+                                  <StatusTag status={r.status} />
+                                </td>
+                                <td className="border border-line px-2 py-1.5 text-xs">
+                                  <div>{r.reason}</div>
+                                  <div className="mt-1 text-[11px] text-muted">
+                                    Source: {r.source.title} ({r.source.url})
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="max-h-[540px] space-y-2 overflow-y-auto pr-1">
+                  {audit.length === 0 ? (
+                    <p className="text-sm text-muted">No audit events yet.</p>
+                  ) : (
+                    audit.map((a) => (
+                      <div key={a.id} className="rounded border border-line p-3 text-xs">
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <strong className="text-ink">{a.event_type}</strong>
+                          <span className="text-muted">
+                            {new Date(a.event_time).toLocaleTimeString()} · {a.rules_version}
+                          </span>
+                        </div>
+                        {a.status_changes.length > 0 && (
+                          <div className="mt-1 text-conditional">
+                            Diff:{" "}
+                            {a.status_changes
+                              .map((c) => `${c.field}: ${c.before ?? "—"} → ${c.after ?? "—"}`)
+                              .join(" | ")}
+                          </div>
+                        )}
+                        <div className="mt-1 text-[11px] text-muted">
+                          Rules: {a.rule_ids.join(", ") || "—"}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </section>
           </div>
-          <div className="rounded border border-line bg-surface p-3 text-sm text-muted">
-            Phase 0 setup scaffold is ready. Voice intake, fact confirmation, grounded
-            explanations, checklist, mock draft, decision pack export, and audit view connect in
-            Phases 1–5.
-          </div>
-        </section>
+        )}
       </main>
 
-      <footer className="mx-auto max-w-5xl px-4 pb-8">
+      <footer className="mx-auto max-w-6xl px-4 pb-8">
         <DisclaimerBanner />
       </footer>
     </div>

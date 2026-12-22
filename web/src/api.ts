@@ -1,0 +1,91 @@
+import type { AuditRecord, FactValue, SessionView } from "./types";
+
+const BASE = "/api";
+
+async function parseJson<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    let msg = `Request failed (${res.status})`;
+    try {
+      const body = (await res.json()) as { message?: string };
+      if (body.message) msg = body.message;
+    } catch {
+      // keep default message
+    }
+    throw new Error(msg);
+  }
+  return (await res.json()) as T;
+}
+
+export async function getHealth(): Promise<{
+  status: string;
+  rules_version?: string;
+}> {
+  const res = await fetch(`${BASE}/health`);
+  return parseJson(res);
+}
+
+export async function createSession(
+  language: string,
+  businessLabel?: string
+): Promise<SessionView> {
+  const res = await fetch(`${BASE}/sessions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      language,
+      business_label: businessLabel || undefined,
+    }),
+  });
+  return parseJson(res);
+}
+
+export async function submitUtterance(
+  sessionId: string,
+  text: string,
+  language: string
+): Promise<SessionView> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/utterances`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language, source: "text" }),
+  });
+  return parseJson(res);
+}
+
+export async function updateFact(
+  sessionId: string,
+  factKey: string,
+  payload: {
+    value: unknown;
+    source?: FactValue["source"];
+    confidence?: number;
+    confirmed?: boolean;
+    resolve_conflict?: boolean;
+  }
+): Promise<SessionView> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/facts/${factKey}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
+export async function importProfile(payload: {
+  language: string;
+  business_label?: string;
+  facts: Record<string, FactValue>;
+  flags?: Record<string, unknown>;
+}): Promise<SessionView> {
+  const res = await fetch(`${BASE}/profiles/import`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
+export async function getAudit(sessionId: string): Promise<AuditRecord[]> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/audit`);
+  return parseJson(res);
+}
