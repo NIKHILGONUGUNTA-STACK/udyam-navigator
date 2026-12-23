@@ -1,4 +1,9 @@
-import type { AuditRecord, FactValue, SessionView } from "./types";
+import type {
+  AuditRecord,
+  ExplainSessionResponse,
+  FactValue,
+  SessionView,
+} from "./types";
 
 const BASE = "/api";
 
@@ -87,5 +92,17 @@ export async function importProfile(payload: {
 
 export async function getAudit(sessionId: string): Promise<AuditRecord[]> {
   const res = await fetch(`${BASE}/sessions/${sessionId}/audit`);
+  return parseJson(res);
+}
+
+export async function explainRequirements(
+  sessionId: string,
+  requirementId?: string
+): Promise<ExplainSessionResponse> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/explain`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requirementId ? { requirement_id: requirementId } : {}),
+  });
   return parseJson(res);
 }

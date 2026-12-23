@@ -120,3 +120,32 @@ export interface AuditRecord {
   status_changes: StatusChange[];
   escalations: EscalationResult[];
 }
+
+export interface CitationItem {
+  passage_id: string;
+  title: string;
+  url: string;
+  page: number | null;
+}
+
+export interface ExplanationItem {
+  requirement_id: string;
+  status: string;
+  explanation: string;
+  citations: CitationItem[];
+  unverified_citations: string[];
+  citation_coverage: number;
+  grounded: boolean;
+  refused: boolean;
+  escalate: boolean;
+  ai_unavailable: boolean;
+  retrieved_passage_count: number;
+  disclaimer: string;
+}
+
+export interface ExplainSessionResponse {
+  session_id: string;
+  workflow_state: string;
+  explanations: ExplanationItem[];
+  disclaimer: string;
+}

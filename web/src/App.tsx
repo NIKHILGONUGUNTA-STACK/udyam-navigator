@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import {
   createSession,
+  explainRequirements,
   getAudit,
   getHealth,
   importProfile,
@@ -10,7 +11,13 @@ import {
 } from "./api";
 import { DisclaimerBanner } from "./components/DisclaimerBanner";
 import { StatusTag } from "./components/StatusTag";
-import type { AuditRecord, FactValue, LanguageCode, SessionView } from "./types";
+import type {
+  AuditRecord,
+  ExplanationItem,
+  FactValue,
+  LanguageCode,
+  SessionView,
+} from "./types";
 
 const LANGUAGES: Array<{ code: LanguageCode; label: string }> = [
   { code: "en", label: "English" },
@@ -88,6 +95,7 @@ export function App() {
   const [showImport, setShowImport] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [explanations, setExplanations] = useState<Record<string, ExplanationItem>>({});
 
   useEffect(() => {
     getHealth()
@@ -113,6 +121,7 @@ export function App() {
     try {
       const created = await createSession(language, businessLabel.trim() || undefined);
       setSession(created);
+      setExplanations({});
       setRulesVersion(created.rules_version);
       setRightTab("result");
       await refreshAudit(created.session_id);
@@ -153,10 +162,35 @@ export function App() {
         resolve_conflict: resolveConflict,
       });
       setSession(updated);
+      setExplanations({});
       setEditingKey(null);
       await refreshAudit(updated.session_id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update fact");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleExplain(requirementId?: string) {
+    if (!session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const resp = await explainRequirements(session.session_id, requirementId);
+      setExplanations((prev) => {
+        const next = { ...prev };
+        for (const item of resp.explanations) {
+          next[item.requirement_id] = item;
+        }
+        return next;
+      });
+      setSession((prev) =>
+        prev ? { ...prev, workflow_state: resp.workflow_state } : prev
+      );
+      await refreshAudit(session.session_id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not retrieve explanation");
     } finally {
       setBusy(false);
     }
@@ -687,7 +721,17 @@ export function App() {
                   {/* Requirements table */}
                   {session.evaluation.requirements.length > 0 && (
                     <div>
-                      <h3 className="mb-2 text-sm font-semibold text-ink">Requirements</h3>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-ink">Requirements</h3>
+                        <button
+                          type="button"
+                          disabled={busy || session.evaluation.status !== "EVALUATED"}
+                          onClick={() => handleExplain()}
+                          className="min-h-[36px] rounded border border-ink bg-bg px-3 text-xs font-medium text-ink disabled:opacity-50"
+                        >
+                          Explain all (cited)
+                        </button>
+                      </div>
                       <div className="overflow-x-auto">
                         <table className="w-full border-collapse border border-line text-sm">
                           <thead className="bg-surface text-left text-xs text-muted">
@@ -698,23 +742,67 @@ export function App() {
                             </tr>
                           </thead>
                           <tbody>
-                            {session.evaluation.requirements.map((r) => (
-                              <tr key={r.id}>
-                                <td className="border border-line px-2 py-1.5 text-xs">
-                                  <div className="font-medium text-ink">{r.label}</div>
-                                  <div className="text-[11px] text-muted">{r.id}</div>
-                                </td>
-                                <td className="border border-line px-2 py-1.5">
-                                  <StatusTag status={r.status} />
-                                </td>
-                                <td className="border border-line px-2 py-1.5 text-xs">
-                                  <div>{r.reason}</div>
-                                  <div className="mt-1 text-[11px] text-muted">
-                                    Source: {r.source.title} ({r.source.url})
-                                  </div>
-                                </td>
-                              </tr>
-                            ))}
+                            {session.evaluation.requirements.map((r) => {
+                              const exp = explanations[r.id];
+                              return (
+                                <tr key={r.id}>
+                                  <td className="border border-line px-2 py-1.5 text-xs">
+                                    <div className="font-medium text-ink">{r.label}</div>
+                                    <div className="text-[11px] text-muted">{r.id}</div>
+                                  </td>
+                                  <td className="border border-line px-2 py-1.5">
+                                    <StatusTag status={r.status} />
+                                  </td>
+                                  <td className="border border-line px-2 py-1.5 text-xs">
+                                    <div>{r.reason}</div>
+                                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+                                      <span>
+                                        Source: {r.source.title} ({r.source.url})
+                                      </span>
+                                      <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => handleExplain(r.id)}
+                                        className="rounded border border-line bg-bg px-2 py-0.5 text-[11px] text-ink"
+                                      >
+                                        Explain
+                                      </button>
+                                    </div>
+                                    {exp && (
+                                      <div
+                                        className={`mt-2 rounded border p-2 text-[11px] ${
+                                          exp.refused
+                                            ? "border-unresolved bg-surface text-unresolved"
+                                            : "border-applicable bg-surface text-ink"
+                                        }`}
+                                      >
+                                        <div className="font-medium">
+                                          {exp.refused
+                                            ? "Cannot confirm — no official passage retrieved"
+                                            : "Grounded explanation"}
+                                          {exp.escalate ? " (escalation advised)" : ""}
+                                        </div>
+                                        <div className="mt-0.5">{exp.explanation}</div>
+                                        {exp.citations.length > 0 && (
+                                          <div className="mt-1 text-muted">
+                                            Cited:{" "}
+                                            {exp.citations
+                                              .map((c) => `[${c.passage_id}] ${c.title}`)
+                                              .join("; ")}
+                                          </div>
+                                        )}
+                                        {exp.unverified_citations.length > 0 && (
+                                          <div className="mt-1 text-conditional">
+                                            Unverified source citation (TODO-VERIFY):{" "}
+                                            {exp.unverified_citations.join(", ")}
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                         </table>
                       </div>
