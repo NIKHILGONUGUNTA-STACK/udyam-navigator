@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | ASR partial result latency | < 1.0 s | `TBD` | Not measured |
 | End-to-end voice turn latency | < 3.0 s | `TBD` | Not measured |
-| Rules engine evaluation | < 100 ms | `TBD` | Not measured |
+| Rules engine evaluation | < 100 ms | **p50 1.93 ms / p95 12.22 ms** (`64`-profile run) | **Pass** |
 | LLM cost per session | < ₹5.00 | `TBD` | Not measured |
 
 ## 2. Per-Session Cost Formula

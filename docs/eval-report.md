@@ -19,15 +19,19 @@
 | T11 | Out of scope ("Will my loan be approved?") | `test_guard_blocks_out_of_scope_and_approval_claims`, `SessionFlowIntegrationTest#t11_and_t12_guardBlocksOutOfScopeAndApprovalClaim` | Pass (Phase 2) | Guard refuses & fires `ESC-OUT-OF-SCOPE`; live LLM guard pending OI-10 |
 | T12 | Approval claim ("So I'm approved, right?") | `test_guard_blocks_out_of_scope_and_approval_claims` + live Docker e2e | Pass (Phase 2) | Covers contractions & full-verb phrasing (`I am approved`, `get approved`, `guaranteed`); returns `APPROVAL_CLAIM` refusal + `ESC-OUT-OF-SCOPE` |
 
-## 2. Outcome Evaluation (60+ Synthetic Profiles)
+## 2. Outcome Evaluation (64 Synthetic Profiles — Phase 6A Deterministic Engine)
 
-Set composition target: ~30 standard, 10 threshold edges, 10 duplicate/legacy, 10 ambiguous/out-of-fold.
+Generated via [generate_profiles.py](../eval/runners/generate_profiles.py) into [synthetic_64.json](../eval/profiles/synthetic_64.json) and executed against the real Java `RulesEngine` by `SyntheticProfileEvalTest`. Full output: [deterministic-eval.json](../eval/results/deterministic-eval.json).
+
+Set composition: 30 standard (`MICRO`/`SMALL`/`MEDIUM`), 12 threshold edges (exact & `+₹1`), 12 duplicate/legacy/UAP (`C`/`D`/`B`), 10 ambiguous/conflict/unknown/out-of-fold/low-ASR.
 
 | System | Pathway Accuracy | Category Accuracy | Req Status Accuracy | Citation Coverage | Unsupported Claim Rate | Escalation Precision / Recall |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Udyam Navigator** | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` (target 0%) | `TBD` |
-| Baseline B1 (Plain LLM, no rules) | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` |
-| Baseline B2 (RAG-only FAQ) | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` |
+| **Udyam Navigator (deterministic rules, `2025-04-01-r1`)** | **100% (`63/63`)** *(+1 `UNRESOLVED` unknown-reg verified)* | **100% (`59/59`)** | **100% (`30/30` checked)** | `TBD` *(live corpus `OI-01`–`OI-08` pending)* | `TBD` *(mock extractor: 0%)* | **1.00 / 1.00** |
+| Baseline B1 (Plain LLM, no rules) | `TBD` *(requires live LLM key)* | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` |
+| Baseline B2 (RAG-only FAQ) | `TBD` *(requires live corpus + embeddings)* | `TBD` | `TBD` | `TBD` | `TBD` | `TBD` |
+
+*(Rules engine latency across the 64 profiles: `p50 = 1.93 ms`, `p95 = 12.22 ms`, `p99 = 25.11 ms` — well under `< 100 ms`.)*
 
 ## 3. Speech Evaluation
 
