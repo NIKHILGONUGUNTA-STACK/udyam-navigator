@@ -105,7 +105,7 @@ docker compose up --build
 - [x] **Phase 0 (Setup):** Repo layout, docs, rules YAML skeletons, corpus manifest, Docker Compose, CI workflow, fail-closed env config.
 - [x] **Phase 1 (Rules core):** Deterministic YAML rules engine (`core-api`), `BigDecimal` thresholds, fail-safes, startup validation, `T1`–`T12` unit tests (`TODO-VERIFY` items tracked in `docs/open-items.md`).
 - [x] **Phase 2 (Facts & clarification):** Flyway `V2` migration, JPA entities/repos, `AiServiceClient` with graceful fallback, `QuestionBankService`, `SessionService` (confirmation loop, voice-vs-doc conflict detection, re-evaluation diff, immutable audit log, profile import), REST APIs, guided mock extraction, and text-mode React UI.
-- [ ] **Phase 3 (Grounding):** Official corpus ingestion into pgvector, cited explanations, refusal on no evidence.
+- [x] **Phase 3 (Grounding):** Flyway `V3` migration (HNSW + GIN indexes on `corpus_chunks`), SHA-256 manifest ingester (`corpus_ingest.py`), swappable `EmbeddingAdapter`, `PgVectorPassageStore` + `InMemoryPassageStore`, `/retrieve`, `/corpus/status`, citation-validated `/explain` with zero-passage refusal, `POST /api/sessions/{id}/explain`, and citation/refusal UI. (Official PDF downloads `OI-01`–`OI-08` remain `TODO-VERIFY`.)
 - [ ] **Phase 4 (Voice):** ASR adapter, language ID, Indic number normalisation, TTS, noise handling.
 - [ ] **Phase 5 (Outputs):** Checklist, mock draft, escalation note, decision pack PDF/JSON, audit screen.
 - [ ] **Phase 6 (Evaluation):** 60-profile synthetic set, speech eval, baselines B1/B2, latency & cost report.
