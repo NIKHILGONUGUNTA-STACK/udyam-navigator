@@ -3,8 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   createSession,
   explainRequirements,
+  generateDraft,
   getAudit,
+  getChecklist,
   getHealth,
+  getPackJsonUrl,
+  getPackPdfUrl,
   importProfile,
   submitUtterance,
   submitVoice,
@@ -14,6 +18,8 @@ import { DisclaimerBanner } from "./components/DisclaimerBanner";
 import { StatusTag } from "./components/StatusTag";
 import type {
   AuditRecord,
+  ChecklistResponse,
+  DraftOrEscalation,
   ExplanationItem,
   FactValue,
   LanguageCode,
@@ -94,7 +100,9 @@ export function App() {
   const [rulesVersion, setRulesVersion] = useState<string>("—");
   const [session, setSession] = useState<SessionView | null>(null);
   const [audit, setAudit] = useState<AuditRecord[]>([]);
-  const [rightTab, setRightTab] = useState<"result" | "audit">("result");
+  const [rightTab, setRightTab] = useState<"result" | "checklist" | "pack" | "audit">("result");
+  const [checklist, setChecklist] = useState<ChecklistResponse | null>(null);
+  const [draft, setDraft] = useState<DraftOrEscalation | null>(null);
   const [inputText, setInputText] = useState<string>("");
   const [businessLabel, setBusinessLabel] = useState<string>("");
   const [editingKey, setEditingKey] = useState<string | null>(null);
@@ -185,6 +193,30 @@ export function App() {
     }
   }
 
+  async function refreshChecklist(sessionId: string) {
+    try {
+      setChecklist(await getChecklist(sessionId));
+    } catch {
+      // keep existing checklist view
+    }
+  }
+
+  async function handleGenerateDraft() {
+    if (!session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const resp = await generateDraft(session.session_id);
+      setDraft(resp);
+      setSession((prev) => (prev ? { ...prev, workflow_state: resp.workflow_state } : prev));
+      await refreshAudit(session.session_id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not generate draft");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleStartSession() {
     setBusy(true);
     setError(null);
@@ -192,6 +224,8 @@ export function App() {
       const created = await createSession(language, businessLabel.trim() || undefined);
       setSession(created);
       setExplanations({});
+      setChecklist(null);
+      setDraft(null);
       setRulesVersion(created.rules_version);
       setRightTab("result");
       await refreshAudit(created.session_id);
@@ -238,8 +272,10 @@ export function App() {
       });
       setSession(updated);
       setExplanations({});
+      setDraft(null);
       setEditingKey(null);
       await refreshAudit(updated.session_id);
+      await refreshChecklist(updated.session_id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update fact");
     } finally {
@@ -618,11 +654,11 @@ export function App() {
 
             {/* Right column: Facts, Evaluation Result, and Read-Only Audit */}
             <section className="space-y-4 rounded border border-line p-4">
-              <div className="flex gap-2 border-b border-line pb-2">
+              <div className="flex flex-wrap gap-2 border-b border-line pb-2">
                 <button
                   type="button"
                   onClick={() => setRightTab("result")}
-                  className={`min-h-[44px] rounded border px-4 text-sm font-medium ${
+                  className={`min-h-[40px] rounded border px-3 text-xs font-medium ${
                     rightTab === "result"
                       ? "border-primary bg-primary text-white"
                       : "border-line bg-bg text-ink"
@@ -633,10 +669,38 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    setRightTab("checklist");
+                    void refreshChecklist(session.session_id);
+                  }}
+                  className={`min-h-[40px] rounded border px-3 text-xs font-medium ${
+                    rightTab === "checklist"
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-bg text-ink"
+                  }`}
+                >
+                  Checklist
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRightTab("pack");
+                    void refreshChecklist(session.session_id);
+                  }}
+                  className={`min-h-[40px] rounded border px-3 text-xs font-medium ${
+                    rightTab === "pack"
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-bg text-ink"
+                  }`}
+                >
+                  Draft &amp; Pack
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setRightTab("audit");
                     void refreshAudit(session.session_id);
                   }}
-                  className={`min-h-[44px] rounded border px-4 text-sm font-medium ${
+                  className={`min-h-[40px] rounded border px-3 text-xs font-medium ${
                     rightTab === "audit"
                       ? "border-primary bg-primary text-white"
                       : "border-line bg-bg text-ink"
@@ -942,6 +1006,140 @@ export function App() {
                         </table>
                       </div>
                     </div>
+                  )}
+                </div>
+              ) : rightTab === "checklist" ? (
+                <div className="space-y-3 text-xs">
+                  {!checklist || checklist.items.length === 0 ? (
+                    <p className="text-sm text-muted">
+                      Complete and confirm required facts to generate your personalised checklist.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap gap-3 rounded border border-line bg-surface p-2 text-ink">
+                        <span>
+                          <strong className="text-applicable">✓ Present:</strong>{" "}
+                          {checklist.present_count}
+                        </span>
+                        <span>
+                          <strong className="text-unresolved">? Missing:</strong>{" "}
+                          {checklist.missing_count}
+                        </span>
+                        <span>
+                          <strong className="text-conditional">◐ Conditional:</strong>{" "}
+                          {checklist.conditional_count}
+                        </span>
+                        <span className="text-muted">
+                          – Inapplicable: {checklist.inapplicable_count}
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full border-collapse border border-line text-xs">
+                          <thead className="bg-surface text-left text-muted">
+                            <tr>
+                              <th className="border border-line px-2 py-1.5">Item</th>
+                              <th className="border border-line px-2 py-1.5">State</th>
+                              <th className="border border-line px-2 py-1.5">Notes</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {checklist.items.map((item) => (
+                              <tr key={item.requirement_id}>
+                                <td className="border border-line px-2 py-1.5">
+                                  <div className="font-medium text-ink">{item.label}</div>
+                                  <div className="text-[11px] text-muted">
+                                    {item.document_type} · {item.requirement_id}
+                                  </div>
+                                </td>
+                                <td className="border border-line px-2 py-1.5 uppercase">
+                                  {item.state === "present" ? (
+                                    <span className="text-applicable">✓ Present</span>
+                                  ) : item.state === "missing" ? (
+                                    <span className="text-unresolved">? Missing</span>
+                                  ) : item.state === "conditional" ? (
+                                    <span className="text-conditional">◐ Conditional</span>
+                                  ) : (
+                                    <span className="text-inapplicable">– Inapplicable</span>
+                                  )}
+                                </td>
+                                <td className="border border-line px-2 py-1.5 text-muted">
+                                  {item.reason}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : rightTab === "pack" ? (
+                <div className="space-y-4 text-sm">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleGenerateDraft}
+                      className="min-h-[44px] rounded border border-primary bg-primary px-4 text-xs font-semibold text-white disabled:opacity-60"
+                    >
+                      Generate draft / escalation note
+                    </button>
+                    <a
+                      href={getPackPdfUrl(session.session_id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded border border-ink bg-bg px-4 text-xs font-medium text-ink"
+                    >
+                      Download PDF Pack
+                    </a>
+                    <a
+                      href={getPackJsonUrl(session.session_id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded border border-line bg-bg px-4 text-xs font-medium text-ink"
+                    >
+                      Download JSON Pack
+                    </a>
+                  </div>
+
+                  {draft ? (
+                    <div
+                      className={`space-y-2 rounded border p-4 text-xs ${
+                        draft.kind === "ESCALATION_NOTE"
+                          ? "border-unresolved bg-surface"
+                          : "border-ink bg-bg"
+                      }`}
+                    >
+                      <div className="border-b border-line pb-1 text-sm font-bold tracking-wide text-muted">
+                        {draft.watermark}
+                      </div>
+                      <div className="font-semibold text-ink">
+                        {draft.kind === "MOCK_DRAFT"
+                          ? "Mock Udyam Submission Draft (Not Filed)"
+                          : "Escalation Handoff Note"}
+                      </div>
+                      <p className="text-ink">{draft.summary}</p>
+                      <div className="text-muted">
+                        <strong>Suggested authority:</strong> {draft.suggested_authority}
+                      </div>
+                      {draft.missing_checklist_items.length > 0 && (
+                        <div className="text-unresolved">
+                          <strong>Missing checklist items:</strong>{" "}
+                          {draft.missing_checklist_items.join(", ")}
+                        </div>
+                      )}
+                      {Object.keys(draft.mock_application_fields).length > 0 && (
+                        <pre className="max-h-56 overflow-auto rounded border border-line bg-surface p-2 text-[11px] text-ink">
+                          {JSON.stringify(draft.mock_application_fields, null, 2)}
+                        </pre>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted">
+                      Click &ldquo;Generate draft / escalation note&rdquo; to preview the
+                      watermarked mock draft (or escalation handoff note if facts are missing,
+                      conflicting, or outside MSME limits).
+                    </p>
                   )}
                 </div>
               ) : (

@@ -149,3 +149,45 @@ export interface ExplainSessionResponse {
   explanations: ExplanationItem[];
   disclaimer: string;
 }
+
+export interface ChecklistItem {
+  requirement_id: string;
+  label: string;
+  checklist_category: string;
+  document_type: string;
+  requirement_status: string;
+  state: "present" | "missing" | "conditional" | "inapplicable";
+  reason: string;
+  source: { id?: string; title: string; url: string };
+}
+
+export interface ChecklistResponse {
+  session_id: string;
+  rules_version: string;
+  pathway: string | null;
+  category: string | null;
+  present_count: number;
+  missing_count: number;
+  conditional_count: number;
+  inapplicable_count: number;
+  items: ChecklistItem[];
+  disclaimer: string;
+}
+
+export interface DraftOrEscalation {
+  session_id: string;
+  workflow_state: string;
+  kind: "MOCK_DRAFT" | "ESCALATION_NOTE";
+  watermark: string;
+  rules_version: string;
+  pathway: string | null;
+  category: string | null;
+  summary: string;
+  mock_application_fields: Record<string, unknown>;
+  missing_checklist_items: string[];
+  escalations: EscalationResult[];
+  open_questions: string[];
+  suggested_authority: string;
+  generated_at: string;
+  disclaimer: string;
+}

@@ -1,5 +1,7 @@
 import type {
   AuditRecord,
+  ChecklistResponse,
+  DraftOrEscalation,
   ExplainSessionResponse,
   FactValue,
   SessionView,
@@ -120,4 +122,24 @@ export async function explainRequirements(
     body: JSON.stringify(requirementId ? { requirement_id: requirementId } : {}),
   });
   return parseJson(res);
+}
+
+export async function getChecklist(sessionId: string): Promise<ChecklistResponse> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/checklist`);
+  return parseJson(res);
+}
+
+export async function generateDraft(sessionId: string): Promise<DraftOrEscalation> {
+  const res = await fetch(`${BASE}/sessions/${sessionId}/draft`, {
+    method: "POST",
+  });
+  return parseJson(res);
+}
+
+export function getPackJsonUrl(sessionId: string): string {
+  return `${BASE}/sessions/${sessionId}/pack.json`;
+}
+
+export function getPackPdfUrl(sessionId: string): string {
+  return `${BASE}/sessions/${sessionId}/pack.pdf`;
 }
