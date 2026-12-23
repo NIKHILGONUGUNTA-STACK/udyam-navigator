@@ -16,6 +16,58 @@ public interface AiServiceClient {
 
     ExtractOutcome extractFacts(String transcript, String language, String expectedFactKey);
 
+    RetrieveOutcome retrievePassages(String query, String sourceId, int topK);
+
+    ExplainOutcome explainRequirement(
+            String requirementId,
+            String status,
+            String reason,
+            String language,
+            List<PassageDto> passages
+    );
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record PassageDto(
+            String id,
+            String sourceId,
+            String title,
+            String url,
+            String text,
+            Integer page,
+            Double score,
+            String verificationStatus
+    ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record CitationDto(
+            String passageId,
+            String title,
+            String url,
+            Integer page
+    ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record RetrieveOutcome(
+            List<PassageDto> passages,
+            String embeddingProvider,
+            double latencyMs,
+            boolean serviceUnavailable
+    ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record ExplainOutcome(
+            String explanation,
+            List<CitationDto> citations,
+            List<String> unverifiedCitations,
+            double citationCoverage,
+            boolean grounded,
+            boolean refused,
+            boolean escalate,
+            String disclaimer,
+            double latencyMs,
+            boolean serviceUnavailable
+    ) {}
+
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     record GuardOutcome(
             boolean allowed,

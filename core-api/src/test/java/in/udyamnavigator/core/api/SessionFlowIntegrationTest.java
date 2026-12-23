@@ -75,6 +75,65 @@ class SessionFlowIntegrationTest {
                     }
                     return new ExtractOutcome(facts, List.of(), flags, language, "fake", 1.0, false);
                 }
+
+                @Override
+                public RetrieveOutcome retrievePassages(String query, String sourceId, int topK) {
+                    if (query.toLowerCase().contains("pan")) {
+                        return new RetrieveOutcome(
+                                List.of(new PassageDto(
+                                        "SRC-TEST-PAN-p1-c0",
+                                        "SRC-UDYAM-PORTAL-FAQ",
+                                        "Synthetic Test FAQ Passage (not official regulation)",
+                                        "https://udyamregistration.gov.in",
+                                        "PAN test excerpt for grounding unit verification.",
+                                        1,
+                                        0.85,
+                                        "VERIFIED"
+                                )),
+                                "fake",
+                                1.0,
+                                false
+                        );
+                    }
+                    return new RetrieveOutcome(List.of(), "fake", 1.0, false);
+                }
+
+                @Override
+                public ExplainOutcome explainRequirement(
+                        String requirementId,
+                        String status,
+                        String reason,
+                        String language,
+                        List<PassageDto> passages
+                ) {
+                    if (passages == null || passages.isEmpty()) {
+                        return new ExplainOutcome(
+                                "I cannot confirm this requirement because no official supporting passage was retrieved.",
+                                List.of(),
+                                List.of(),
+                                0.0,
+                                false,
+                                true,
+                                true,
+                                "MOCK",
+                                1.0,
+                                false
+                        );
+                    }
+                    PassageDto p = passages.getFirst();
+                    return new ExplainOutcome(
+                            "Requirement " + requirementId + " is " + status + " [" + p.id() + "].",
+                            List.of(new CitationDto(p.id(), p.title(), p.url(), p.page())),
+                            List.of(),
+                            1.0,
+                            true,
+                            false,
+                            false,
+                            "MOCK",
+                            1.0,
+                            false
+                    );
+                }
             };
         }
     }
@@ -206,5 +265,37 @@ class SessionFlowIntegrationTest {
         mockMvc.perform(get("/api/sessions/00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("NOT_FOUND"));
+    }
+
+    @Test
+    void phase3_explainGroundedAndZeroEvidenceRefusal() throws Exception {
+        String sessionId = importStandardMicro(10_000_000L, 80_000_000L);
+
+        // Grounded path with retrieved passage -> transitions to EXPLAINED and cites source in audit
+        mockMvc.perform(post("/api/sessions/" + sessionId + "/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requirement_id\":\"REQ-PAN\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.workflow_state").value("EXPLAINED"))
+                .andExpect(jsonPath("$.explanations[0].grounded").value(true))
+                .andExpect(jsonPath("$.explanations[0].refused").value(false))
+                .andExpect(jsonPath("$.explanations[0].citation_coverage").value(1.0))
+                .andExpect(jsonPath("$.explanations[0].citations[0].passage_id").value("SRC-TEST-PAN-p1-c0"));
+
+        // Zero-evidence path -> refuses & escalates honestly
+        mockMvc.perform(post("/api/sessions/" + sessionId + "/explain")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requirement_id\":\"REQ-GSTIN\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.explanations[0].grounded").value(false))
+                .andExpect(jsonPath("$.explanations[0].refused").value(true))
+                .andExpect(jsonPath("$.explanations[0].escalate").value(true))
+                .andExpect(jsonPath("$.explanations[0].citations", hasSize(0)));
+
+        mockMvc.perform(get("/api/sessions/" + sessionId + "/audit"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].event_type").value("REQUIREMENT_EXPLAINED"))
+                .andExpect(jsonPath("$[1].sources[0]").value("SRC-TEST-PAN-p1-c0"))
+                .andExpect(jsonPath("$[2].event_type").value("EXPLANATION_REFUSED"));
     }
 }

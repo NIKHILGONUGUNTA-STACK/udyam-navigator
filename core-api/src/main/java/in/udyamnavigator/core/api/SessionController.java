@@ -57,6 +57,14 @@ public class SessionController {
         return sessionService.getAudit(id);
     }
 
+    @PostMapping("/sessions/{id}/explain")
+    public ExplainSessionResponse explainRequirements(
+            @PathVariable UUID id,
+            @Valid @RequestBody(required = false) ExplainSessionRequest req
+    ) {
+        return sessionService.explainRequirements(id, req);
+    }
+
     @PostMapping("/profiles/import")
     @ResponseStatus(HttpStatus.CREATED)
     public SessionViewDto importProfile(@Valid @RequestBody ImportProfileRequest req) {

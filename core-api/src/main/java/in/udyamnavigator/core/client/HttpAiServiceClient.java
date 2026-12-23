@@ -84,12 +84,101 @@ public class HttpAiServiceClient implements AiServiceClient {
         }
     }
 
+    @Override
+    public RetrieveOutcome retrievePassages(String query, String sourceId, int topK) {
+        try {
+            Map<String, Object> body = sourceId == null || sourceId.isBlank()
+                    ? Map.of("query", query, "top_k", topK)
+                    : Map.of("query", query, "source_id", sourceId, "top_k", topK);
+            RetrieveWireResponse resp = restClient.post()
+                    .uri("/retrieve")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(RetrieveWireResponse.class);
+            if (resp == null) {
+                return unavailableRetrieve();
+            }
+            return new RetrieveOutcome(
+                    resp.passages() == null ? List.of() : resp.passages(),
+                    resp.embeddingProvider() == null ? "unknown" : resp.embeddingProvider(),
+                    resp.latencyMs(),
+                    false
+            );
+        } catch (Exception ex) {
+            log.warn("AI service /retrieve unavailable: {}", ex.getMessage());
+            return unavailableRetrieve();
+        }
+    }
+
+    @Override
+    public ExplainOutcome explainRequirement(
+            String requirementId,
+            String status,
+            String reason,
+            String language,
+            List<PassageDto> passages
+    ) {
+        try {
+            Map<String, Object> body = Map.of(
+                    "requirement_id", requirementId,
+                    "status", status,
+                    "reason", reason,
+                    "language", language,
+                    "passages", passages == null ? List.of() : passages
+            );
+            ExplainWireResponse resp = restClient.post()
+                    .uri("/explain")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(ExplainWireResponse.class);
+            if (resp == null) {
+                return unavailableExplain();
+            }
+            return new ExplainOutcome(
+                    resp.explanation(),
+                    resp.citations() == null ? List.of() : resp.citations(),
+                    resp.unverifiedCitations() == null ? List.of() : resp.unverifiedCitations(),
+                    resp.citationCoverage(),
+                    resp.grounded(),
+                    resp.refused(),
+                    resp.escalate(),
+                    resp.disclaimer(),
+                    resp.latencyMs(),
+                    false
+            );
+        } catch (Exception ex) {
+            log.warn("AI service /explain unavailable: {}", ex.getMessage());
+            return unavailableExplain();
+        }
+    }
+
     private static GuardOutcome unavailableGuard() {
         return new GuardOutcome(true, "IN_SCOPE", "", false, true);
     }
 
     private static ExtractOutcome unavailableExtract(String language) {
         return new ExtractOutcome(Map.of(), List.of(), Map.of(), language, "unavailable", 0.0, true);
+    }
+
+    private static RetrieveOutcome unavailableRetrieve() {
+        return new RetrieveOutcome(List.of(), "unavailable", 0.0, true);
+    }
+
+    private static ExplainOutcome unavailableExplain() {
+        return new ExplainOutcome(
+                "I cannot confirm this requirement right now because the grounding service is unavailable. Please escalate to a human helper / DIC or check the official Udyam portal.",
+                List.of(),
+                List.of(),
+                0.0,
+                false,
+                true,
+                true,
+                "",
+                0.0,
+                true
+        );
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -104,6 +193,28 @@ public class HttpAiServiceClient implements AiServiceClient {
             Map<String, Boolean> flags,
             String detectedLanguage,
             String providerMode,
+            double latencyMs
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    private record RetrieveWireResponse(
+            List<PassageDto> passages,
+            String embeddingProvider,
+            double latencyMs
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    private record ExplainWireResponse(
+            String explanation,
+            List<CitationDto> citations,
+            List<String> unverifiedCitations,
+            double citationCoverage,
+            boolean grounded,
+            boolean refused,
+            boolean escalate,
+            String disclaimer,
             double latencyMs
     ) {}
 }

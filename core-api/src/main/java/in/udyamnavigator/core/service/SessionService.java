@@ -4,8 +4,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.udyamnavigator.core.api.ApiModels.*;
 import in.udyamnavigator.core.client.AiServiceClient;
+import in.udyamnavigator.core.client.AiServiceClient.CitationDto;
+import in.udyamnavigator.core.client.AiServiceClient.ExplainOutcome;
 import in.udyamnavigator.core.client.AiServiceClient.ExtractOutcome;
 import in.udyamnavigator.core.client.AiServiceClient.GuardOutcome;
+import in.udyamnavigator.core.client.AiServiceClient.RetrieveOutcome;
 import in.udyamnavigator.core.domain.AuditRecordEntity;
 import in.udyamnavigator.core.domain.ConversationMessageEntity;
 import in.udyamnavigator.core.domain.SessionEntity;
@@ -309,6 +312,85 @@ public class SessionService {
         return loadEvaluation(session, facts, flags);
     }
 
+    @Transactional
+    public ExplainSessionResponse explainRequirements(UUID sessionId, ExplainSessionRequest req) {
+        Instant now = Instant.now();
+        SessionEntity session = requireSession(sessionId);
+        Map<String, FactValue> facts = loadFacts(sessionId);
+        Map<String, Object> flags = fromJson(session.getFlagsJson(), MAP_TYPE, new LinkedHashMap<>());
+        EvaluationResult eval = loadEvaluation(session, facts, flags);
+
+        if (!"EVALUATED".equals(eval.status()) || eval.requirements().isEmpty()) {
+            throw new IllegalArgumentException("Session must be EVALUATED before explaining requirements.");
+        }
+
+        String requestedId = req == null ? null : trimOrNull(req.requirementId());
+        List<RequirementResult> targets = requestedId == null
+                ? eval.requirements()
+                : eval.requirements().stream().filter(r -> r.id().equals(requestedId)).toList();
+        if (targets.isEmpty()) {
+            throw new NotFoundException("Requirement not found in evaluation: " + requestedId);
+        }
+
+        List<ExplanationItemDto> items = new ArrayList<>();
+        Set<String> citedSources = new LinkedHashSet<>();
+        boolean anyGrounded = false;
+        boolean anyRefused = false;
+        for (RequirementResult rr : targets) {
+            String query = rr.label() + " " + rr.reason();
+            String sourceFilter = (rr.source() != null && rr.source().id() != null && !rr.source().id().isBlank())
+                    ? rr.source().id()
+                    : null;
+            RetrieveOutcome retrieved = aiClient.retrievePassages(query, sourceFilter, 3);
+            ExplainOutcome explained = aiClient.explainRequirement(
+                    rr.id(),
+                    rr.status().name(),
+                    rr.reason(),
+                    session.getLanguage(),
+                    retrieved.passages()
+            );
+            boolean aiUnavailable = retrieved.serviceUnavailable() || explained.serviceUnavailable();
+            if (explained.grounded() && !explained.refused()) {
+                anyGrounded = true;
+                for (CitationDto c : explained.citations()) {
+                    citedSources.add(c.passageId());
+                }
+            } else {
+                anyRefused = true;
+            }
+            items.add(new ExplanationItemDto(
+                    rr.id(),
+                    rr.status().name(),
+                    explained.explanation(),
+                    explained.citations(),
+                    explained.unverifiedCitations(),
+                    explained.citationCoverage(),
+                    explained.grounded(),
+                    explained.refused(),
+                    explained.escalate(),
+                    aiUnavailable,
+                    retrieved.passages().size(),
+                    rulesEngine.getBundle().disclaimer()
+            ));
+        }
+
+        if (anyGrounded && session.getWorkflowState() == WorkflowState.EVALUATED) {
+            session.setWorkflowState(WorkflowState.EXPLAINED);
+        }
+        session.setUpdatedAt(now);
+        sessionRepo.save(session);
+
+        String eventType = anyRefused && !anyGrounded ? "EXPLANATION_REFUSED" : "REQUIREMENT_EXPLAINED";
+        appendAuditWithCustomSources(sessionId, now, eventType, facts, eval, List.of(), List.copyOf(citedSources));
+
+        return new ExplainSessionResponse(
+                sessionId,
+                session.getWorkflowState(),
+                List.copyOf(items),
+                rulesEngine.getBundle().disclaimer()
+        );
+    }
+
     @Transactional(readOnly = true)
     public List<AuditRecordDto> getAudit(UUID sessionId) {
         requireSession(sessionId);
@@ -426,6 +508,18 @@ public class SessionService {
                 sources.add(rr.source().id());
             }
         }
+        appendAuditWithCustomSources(sessionId, now, eventType, facts, eval, diff, List.copyOf(sources));
+    }
+
+    private void appendAuditWithCustomSources(
+            UUID sessionId,
+            Instant now,
+            String eventType,
+            Map<String, FactValue> facts,
+            EvaluationResult eval,
+            List<StatusChangeDto> diff,
+            List<String> sources
+    ) {
         // Scrub only string values (never numeric INR amounts like 140000000) so audit JSON
         // stays valid and financial figures remain exact for auditing.
         Map<String, FactValue> safeSnapshot = new LinkedHashMap<>();
@@ -442,7 +536,7 @@ public class SessionService {
                 toJson(safeSnapshot),
                 eval.rulesVersion(),
                 toJson(eval.ruleIds()),
-                toJson(List.copyOf(sources)),
+                toJson(sources),
                 toJson(diff),
                 toJson(eval.escalations())
         ));

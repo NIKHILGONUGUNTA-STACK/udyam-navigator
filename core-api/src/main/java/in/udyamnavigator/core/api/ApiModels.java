@@ -124,4 +124,33 @@ public final class ApiModels {
             String requestId,
             Instant timestamp
     ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record ExplainSessionRequest(
+            @Size(max = 128) String requirementId
+    ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record ExplanationItemDto(
+            String requirementId,
+            String status,
+            String explanation,
+            List<in.udyamnavigator.core.client.AiServiceClient.CitationDto> citations,
+            List<String> unverifiedCitations,
+            double citationCoverage,
+            boolean grounded,
+            boolean refused,
+            boolean escalate,
+            boolean aiUnavailable,
+            int retrievedPassageCount,
+            String disclaimer
+    ) {}
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record ExplainSessionResponse(
+            UUID sessionId,
+            WorkflowState workflowState,
+            List<ExplanationItemDto> explanations,
+            String disclaimer
+    ) {}
 }
