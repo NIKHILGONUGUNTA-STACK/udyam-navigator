@@ -140,6 +140,9 @@ export function App() {
     try {
       const updated = await submitUtterance(session.session_id, inputText.trim(), language);
       setSession(updated);
+      if (updated.last_diff.length > 0) {
+        setExplanations({});
+      }
       setInputText("");
       await refreshAudit(updated.session_id);
     } catch (err) {
@@ -214,6 +217,7 @@ export function App() {
         flags: parsed.flags,
       });
       setSession(created);
+      setExplanations({});
       setShowImport(false);
       await refreshAudit(created.session_id);
     } catch (err) {
