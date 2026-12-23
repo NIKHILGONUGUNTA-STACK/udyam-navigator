@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DEFAULT_CORPUS_DIR = str(Path(__file__).resolve().parents[2] / "corpus")
 
 
 class Settings(BaseSettings):
@@ -13,11 +17,17 @@ class Settings(BaseSettings):
     llm_explanation_model: str = "TODO-VERIFY-PIN-MODEL-ID"
     llm_guard_model: str = "TODO-VERIFY-PIN-MODEL-ID"
 
+    embedding_provider: str = "mock"  # mock | live (pin EMBEDDING_MODEL & EMBEDDING_API_KEY)
+    embedding_model: str = "TODO-VERIFY-PIN-MODEL-ID"
+    embedding_api_key: str = ""
+    embedding_dimension: int = 1024
+
     asr_provider: str = "mock"  # mock | bhashini | ai4bharat | whisper
     tts_provider: str = "mock"  # mock | browser | bhashini
 
     pg_dsn: str = ""
-    corpus_dir: str = "../corpus"
+    corpus_dir: str = _DEFAULT_CORPUS_DIR
+    retrieval_min_score: float = 0.25
 
 
 settings = Settings()

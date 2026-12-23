@@ -21,10 +21,35 @@ class Citation(BaseModel):
 
 class Passage(BaseModel):
     id: str
+    source_id: str | None = None
     title: str
     url: str
     text: str
     page: int | None = None
+    score: float | None = None
+    verification_status: str = "TODO-VERIFY"
+
+
+class RetrieveRequest(BaseModel):
+    query: str
+    source_id: str | None = None
+    top_k: int = Field(default=3, ge=1, le=20)
+    min_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    include_unverified: bool = False
+
+
+class RetrieveResponse(BaseModel):
+    passages: list[Passage] = Field(default_factory=list)
+    embedding_provider: str
+    latency_ms: float = 0.0
+
+
+class CorpusStatusResponse(BaseModel):
+    manifest_sources: int
+    verified_sources: int
+    todo_verify_sources: int
+    indexed_chunks: int
+    embedding_provider: str
 
 
 class ExtractRequest(BaseModel):
@@ -55,6 +80,8 @@ class ExplainRequest(BaseModel):
 class ExplainResponse(BaseModel):
     explanation: str
     citations: list[Citation] = Field(default_factory=list)
+    unverified_citations: list[str] = Field(default_factory=list)
+    citation_coverage: float = Field(default=0.0, ge=0.0, le=1.0)
     grounded: bool
     refused: bool = False
     escalate: bool = False

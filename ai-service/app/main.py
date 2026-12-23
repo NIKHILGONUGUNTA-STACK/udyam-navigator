@@ -3,18 +3,23 @@ from __future__ import annotations
 import logging
 import re
 import time
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, File, Form, UploadFile
 
 from app.adapters import build_asr_adapter, build_tts_adapter
 from app.config import settings
+from app.corpus_ingest import load_manifest
+from app.embeddings import build_embedding_adapter
 from app.masking import scrub_log_text
 from app.number_normalizer import extract_inr_amounts
 from app.prompts import MANDATORY_DISCLAIMER
+from app.retrieval import PassageStore, PgVectorPassageStore
 from app.schemas import (
     AsrResponse,
     Citation,
+    CorpusStatusResponse,
     DocumentExtractResponse,
     ExplainRequest,
     ExplainResponse,
@@ -23,6 +28,9 @@ from app.schemas import (
     FactValue,
     GuardRequest,
     GuardResponse,
+    Passage,
+    RetrieveRequest,
+    RetrieveResponse,
     TtsRequest,
     TtsResponse,
 )
@@ -192,15 +200,104 @@ def _heuristic_extract(transcript: str, language: str, expected_fact_key: str | 
     )
 
 
+_BRACKET_CITE_RE = re.compile(r"\[([A-Za-z0-9._-]+)\]")
+
+
+def _get_passage_store() -> PassageStore:
+    embedder = build_embedding_adapter(settings.embedding_provider, settings.embedding_dimension)
+    return PgVectorPassageStore(settings.pg_dsn, embedder)
+
+
+def validate_explanation_citations(
+    explanation_text: str,
+    supplied_passages: list[Passage],
+) -> tuple[list[Citation], list[str], float]:
+    """Verify every [PASSAGE_ID] cited in explanation text exists in supplied_passages.
+
+    Returns (valid_citations, rejected_ids, citation_coverage).
+    """
+    by_id = {p.id: p for p in supplied_passages}
+    cited_ids = _BRACKET_CITE_RE.findall(explanation_text or "")
+    valid: list[Citation] = []
+    rejected: list[str] = []
+    seen_valid: set[str] = set()
+    for cid in cited_ids:
+        if cid in by_id:
+            if cid not in seen_valid:
+                p = by_id[cid]
+                valid.append(Citation(passage_id=p.id, title=p.title, url=p.url, page=p.page))
+                seen_valid.add(cid)
+        else:
+            rejected.append(cid)
+    coverage = 0.0 if not cited_ids else round((len(cited_ids) - len(rejected)) / len(cited_ids), 4)
+    return valid, rejected, coverage
+
+
 @app.get("/health")
 async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "ai-service",
         "provider_mode": settings.ai_provider_mode,
+        "embedding_provider": settings.embedding_provider,
         "asr_provider": settings.asr_provider,
         "tts_provider": settings.tts_provider,
     }
+
+
+@app.get("/corpus/status", response_model=CorpusStatusResponse)
+async def corpus_status() -> CorpusStatusResponse:
+    manifest_sources = 0
+    verified = 0
+    todo = 0
+    try:
+        manifest = load_manifest(Path(settings.corpus_dir))
+        sources = manifest.get("sources", [])
+        manifest_sources = len(sources)
+        verified = sum(1 for s in sources if s.get("verification_status") == "VERIFIED")
+        todo = manifest_sources - verified
+    except FileNotFoundError:
+        pass
+    store = _get_passage_store()
+    return CorpusStatusResponse(
+        manifest_sources=manifest_sources,
+        verified_sources=verified,
+        todo_verify_sources=todo,
+        indexed_chunks=store.chunk_count(),
+        embedding_provider=settings.embedding_provider,
+    )
+
+
+@app.post("/retrieve", response_model=RetrieveResponse)
+async def retrieve_passages(req: RetrieveRequest) -> RetrieveResponse:
+    started = time.perf_counter()
+    min_score = settings.retrieval_min_score if req.min_score is None else req.min_score
+    store = _get_passage_store()
+    hits = store.retrieve(
+        query=req.query,
+        top_k=req.top_k,
+        min_score=min_score,
+        source_id=req.source_id,
+        include_unverified=req.include_unverified,
+    )
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    return RetrieveResponse(
+        passages=[
+            Passage(
+                id=h.id,
+                source_id=h.source_id,
+                title=h.title,
+                url=h.url,
+                text=h.text,
+                page=h.page,
+                score=h.score,
+                verification_status=h.verification_status,
+            )
+            for h in hits
+        ],
+        embedding_provider=settings.embedding_provider,
+        latency_ms=round(elapsed_ms, 3),
+    )
 
 
 @app.post("/extract", response_model=ExtractResponse)
@@ -237,14 +334,44 @@ async def explain_requirement(req: ExplainRequest) -> ExplainResponse:
         for p in req.passages
     ]
     if settings.ai_provider_mode == "mock":
-        cited_ids = ", ".join(p.id for p in req.passages)
+        # Replace square brackets inside source snippets so legal markers like [1] never collide
+        # with our [PASSAGE_ID] citation validator.
+        snippets = " ".join(
+            f'"{p.text[:220].replace("[", "(").replace("]", ")").strip()}" [{p.id}]'
+            for p in req.passages
+        )
+        explanation = (
+            f"Requirement {req.requirement_id} is marked {req.status} ({req.reason}). "
+            f"Supporting official text: {snippets}."
+        )
+        citations, rejected, coverage = validate_explanation_citations(explanation, req.passages)
+        if not citations or rejected:
+            elapsed_ms = (time.perf_counter() - started) * 1000.0
+            return ExplainResponse(
+                explanation=(
+                    "I cannot confirm this requirement because citations could not be verified "
+                    "against retrieved official passages. Please escalate to a human helper / DIC."
+                ),
+                citations=[],
+                unverified_citations=[],
+                citation_coverage=coverage,
+                grounded=False,
+                refused=True,
+                escalate=True,
+                disclaimer=MANDATORY_DISCLAIMER,
+                latency_ms=round(elapsed_ms, 3),
+            )
+        unverified = [
+            p.id
+            for p in req.passages
+            if p.verification_status != "VERIFIED" or "TODO-VERIFY" in (p.url or "")
+        ]
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         return ExplainResponse(
-            explanation=(
-                f"Requirement {req.requirement_id} is marked {req.status}: {req.reason} "
-                f"(Sources: {cited_ids})."
-            ),
+            explanation=explanation,
             citations=citations,
+            unverified_citations=unverified,
+            citation_coverage=coverage,
             grounded=True,
             refused=False,
             escalate=False,
