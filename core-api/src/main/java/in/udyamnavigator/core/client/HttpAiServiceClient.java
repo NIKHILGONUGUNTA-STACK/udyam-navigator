@@ -7,9 +7,12 @@ import in.udyamnavigator.core.rules.RulesModels.FactValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
@@ -154,6 +157,55 @@ public class HttpAiServiceClient implements AiServiceClient {
         }
     }
 
+    @Override
+    public AsrOutcome transcribeAudio(
+            byte[] audioBytes,
+            String filename,
+            String contentType,
+            String languageHint
+    ) {
+        try {
+            String safeName = (filename == null || filename.isBlank()) ? "utterance.webm" : filename;
+            ByteArrayResource resource = new ByteArrayResource(audioBytes) {
+                @Override
+                public String getFilename() {
+                    return safeName;
+                }
+            };
+            MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
+            parts.add("audio", resource);
+            if (languageHint != null && !languageHint.isBlank()) {
+                parts.add("language", languageHint);
+            }
+            AsrWireResponse resp = restClient.post()
+                    .uri("/asr/transcribe")
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(parts)
+                    .retrieve()
+                    .body(AsrWireResponse.class);
+            if (resp == null) {
+                return unavailableAsr(languageHint);
+            }
+            return new AsrOutcome(
+                    resp.transcript() == null ? "" : resp.transcript(),
+                    resp.language() == null ? (languageHint == null ? "en" : languageHint) : resp.language(),
+                    resp.confidence(),
+                    resp.lowConfidence(),
+                    resp.vocabBoostApplied(),
+                    resp.provider() == null ? "unknown" : resp.provider(),
+                    resp.latencyMs(),
+                    false
+            );
+        } catch (Exception ex) {
+            log.warn("AI service /asr/transcribe unavailable: {}", ex.getMessage());
+            return unavailableAsr(languageHint);
+        }
+    }
+
+    private static AsrOutcome unavailableAsr(String languageHint) {
+        return new AsrOutcome("", languageHint == null ? "en" : languageHint, 0.0, true, false, "unavailable", 0.0, true);
+    }
+
     private static GuardOutcome unavailableGuard() {
         return new GuardOutcome(true, "IN_SCOPE", "", false, true);
     }
@@ -215,6 +267,18 @@ public class HttpAiServiceClient implements AiServiceClient {
             boolean refused,
             boolean escalate,
             String disclaimer,
+            double latencyMs
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    private record AsrWireResponse(
+            String transcript,
+            String language,
+            double confidence,
+            boolean lowConfidence,
+            boolean vocabBoostApplied,
+            String provider,
             double latencyMs
     ) {}
 }

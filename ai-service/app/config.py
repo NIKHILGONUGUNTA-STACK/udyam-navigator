@@ -22,8 +22,10 @@ class Settings(BaseSettings):
     embedding_api_key: str = ""
     embedding_dimension: int = 1024
 
-    asr_provider: str = "mock"  # mock | bhashini | ai4bharat | whisper
-    tts_provider: str = "mock"  # mock | browser | bhashini
+    asr_provider: str = "mock"  # mock | bhashini | ai4bharat | whisper | sarvam
+    asr_min_confidence: float = 0.70
+    max_audio_bytes: int = 10 * 1024 * 1024  # 10 MB upload cap
+    tts_provider: str = "mock"  # mock | browser | bhashini | sarvam | google | azure
 
     pg_dsn: str = ""
     corpus_dir: str = _DEFAULT_CORPUS_DIR

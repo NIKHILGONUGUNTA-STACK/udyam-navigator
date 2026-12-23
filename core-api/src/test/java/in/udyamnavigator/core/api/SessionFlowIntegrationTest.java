@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -133,6 +134,21 @@ class SessionFlowIntegrationTest {
                             1.0,
                             false
                     );
+                }
+
+                @Override
+                public AsrOutcome transcribeAudio(
+                        byte[] audioBytes,
+                        String filename,
+                        String contentType,
+                        String languageHint
+                ) {
+                    if (filename != null && filename.contains("low")) {
+                        return new AsrOutcome("unclear mumbling", languageHint == null ? "te-en" : languageHint,
+                                0.35, true, true, "fake", 5.0, false);
+                    }
+                    return new AsrOutcome("turnover 8 crore", languageHint == null ? "te-en" : languageHint,
+                            0.91, false, true, "fake", 5.0, false);
                 }
             };
         }
@@ -297,5 +313,38 @@ class SessionFlowIntegrationTest {
                 .andExpect(jsonPath("$[1].event_type").value("REQUIREMENT_EXPLAINED"))
                 .andExpect(jsonPath("$[1].sources[0]").value("SRC-TEST-PAN-p1-c0"))
                 .andExpect(jsonPath("$[2].event_type").value("EXPLANATION_REFUSED"));
+    }
+
+    @Test
+    void phase4_voiceLowConfidenceEscalatesAfterTwoRetriesAndHighConfidenceSucceeds() throws Exception {
+        String sessionId = importStandardMicro(10_000_000L, 80_000_000L);
+        MockMultipartFile lowClip = new MockMultipartFile(
+                "audio", "low_clip.webm", "audio/webm", new byte[]{1, 2, 3, 4});
+
+        // 1st low-confidence attempt -> retry prompt, ESC-LOW-ASR NOT fired yet
+        mockMvc.perform(multipart("/api/sessions/" + sessionId + "/voice")
+                        .file(lowClip)
+                        .param("language", "te-en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.flags.low_asr_failures").value(1))
+                .andExpect(jsonPath("$.evaluation.escalations[?(@.code=='ESC-LOW-ASR')]").doesNotExist());
+
+        // 2nd low-confidence attempt -> ESC-LOW-ASR MUST trigger
+        mockMvc.perform(multipart("/api/sessions/" + sessionId + "/voice")
+                        .file(lowClip)
+                        .param("language", "te-en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.flags.low_asr_failures").value(2))
+                .andExpect(jsonPath("$.evaluation.escalations[?(@.code=='ESC-LOW-ASR')]").exists());
+
+        // High-confidence voice turn succeeds and extracts turnover, clearing low_asr_failures
+        MockMultipartFile goodClip = new MockMultipartFile(
+                "audio", "good_clip.webm", "audio/webm", new byte[]{5, 6, 7, 8});
+        mockMvc.perform(multipart("/api/sessions/" + sessionId + "/voice")
+                        .file(goodClip)
+                        .param("language", "te-en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.flags.low_asr_failures").doesNotExist())
+                .andExpect(jsonPath("$.facts.turnover_inr.source").value("voice"));
     }
 }

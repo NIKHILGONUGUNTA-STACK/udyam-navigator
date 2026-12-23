@@ -5,7 +5,9 @@ import in.udyamnavigator.core.rules.RulesModels.EvaluationResult;
 import in.udyamnavigator.core.service.SessionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +38,15 @@ public class SessionController {
             @Valid @RequestBody UtteranceRequest req
     ) {
         return sessionService.submitUtterance(id, req);
+    }
+
+    @PostMapping(value = "/sessions/{id}/voice", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public SessionViewDto submitVoice(
+            @PathVariable UUID id,
+            @RequestPart("audio") MultipartFile audio,
+            @RequestParam(value = "language", required = false) String language
+    ) {
+        return sessionService.submitVoice(id, audio, language);
     }
 
     @PutMapping("/sessions/{id}/facts/{key}")

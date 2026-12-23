@@ -6,9 +6,9 @@ import time
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 
-from app.adapters import build_asr_adapter, build_tts_adapter
+from app.adapters import ALLOWED_AUDIO_MIME_PREFIXES, build_asr_adapter, build_tts_adapter
 from app.config import settings
 from app.corpus_ingest import load_manifest
 from app.embeddings import build_embedding_adapter
@@ -439,12 +439,80 @@ async def asr_transcribe(
     audio: Annotated[UploadFile, File()],
     language: Annotated[str | None, Form()] = None,
 ) -> AsrResponse:
-    adapter = build_asr_adapter(settings.asr_provider)
+    content_type = (audio.content_type or "application/octet-stream").lower()
+    if not any(content_type.startswith(prefix) for prefix in ALLOWED_AUDIO_MIME_PREFIXES):
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported audio content type: {content_type}",
+        )
     data = await audio.read()
-    return await adapter.transcribe(data, language_hint=language)
+    if not data:
+        raise HTTPException(status_code=400, detail="Audio payload is empty")
+    if len(data) > settings.max_audio_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Audio payload exceeds limit of {settings.max_audio_bytes} bytes",
+        )
+    adapter = build_asr_adapter(settings.asr_provider)
+    return await adapter.transcribe(
+        data,
+        language_hint=language,
+        min_confidence=settings.asr_min_confidence,
+    )
 
 
 @app.post("/tts/synthesize", response_model=TtsResponse)
 async def tts_synthesize(req: TtsRequest) -> TtsResponse:
     adapter = build_tts_adapter(settings.tts_provider)
-    return await adapter.synthesize(req.text, language=req.language)
+    return await adapter.synthesize(req.text, language=req.language, slow=req.slow)
+
+
+@app.websocket("/ws/asr")
+async def asr_stream(ws: WebSocket) -> None:
+    """Streaming ASR WebSocket contract (Section 5.2 & 6.1).
+
+    Clients send optional JSON control frame {"language": "te-en"} followed by binary
+    audio chunks, and {"event": "end"} to finalize. Emits partial/final JSON frames with
+    confidence, low_confidence, provider, and latency_ms.
+    """
+    await ws.accept()
+    adapter = build_asr_adapter(settings.asr_provider)
+    language_hint: str | None = None
+    buffer = bytearray()
+    try:
+        while True:
+            msg = await ws.receive()
+            if msg.get("type") == "websocket.disconnect":
+                break
+            if msg.get("bytes"):
+                chunk = msg["bytes"]
+                if len(buffer) + len(chunk) > settings.max_audio_bytes:
+                    await ws.send_json({"type": "error", "detail": "Audio stream exceeds size limit"})
+                    break
+                buffer.extend(chunk)
+                await ws.send_json({
+                    "type": "partial",
+                    "bytes_received": len(buffer),
+                    "language": language_hint or "en",
+                    "provider": adapter.provider_name,
+                })
+            elif msg.get("text"):
+                import json
+
+                try:
+                    ctrl = json.loads(msg["text"])
+                except json.JSONDecodeError:
+                    await ws.send_json({"type": "error", "detail": "Invalid JSON control frame"})
+                    continue
+                if "language" in ctrl:
+                    language_hint = str(ctrl["language"])
+                if ctrl.get("event") == "end":
+                    result = await adapter.transcribe(
+                        bytes(buffer),
+                        language_hint=language_hint,
+                        min_confidence=settings.asr_min_confidence,
+                    )
+                    await ws.send_json({"type": "final", **result.model_dump()})
+                    buffer.clear()
+    except WebSocketDisconnect:
+        return

@@ -28,7 +28,8 @@ public final class ApiModels {
     public record UtteranceRequest(
             @NotBlank @Size(max = 4000) String text,
             @Size(max = 16) String language,
-            @Size(max = 16) String source
+            @Size(max = 16) String source,
+            @DecimalMin("0.0") @DecimalMax("1.0") Double asrConfidence
     ) {}
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)

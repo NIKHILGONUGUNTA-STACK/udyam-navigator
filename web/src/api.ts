@@ -57,6 +57,21 @@ export async function submitUtterance(
   return parseJson(res);
 }
 
+export async function submitVoice(
+  sessionId: string,
+  audioBlob: Blob,
+  language: string
+): Promise<SessionView> {
+  const form = new FormData();
+  form.append("audio", audioBlob, "utterance.webm");
+  form.append("language", language);
+  const res = await fetch(`${BASE}/sessions/${sessionId}/voice`, {
+    method: "POST",
+    body: form,
+  });
+  return parseJson(res);
+}
+
 export async function updateFact(
   sessionId: string,
   factKey: string,

@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createSession,
   explainRequirements,
@@ -7,6 +7,7 @@ import {
   getHealth,
   importProfile,
   submitUtterance,
+  submitVoice,
   updateFact,
 } from "./api";
 import { DisclaimerBanner } from "./components/DisclaimerBanner";
@@ -18,6 +19,13 @@ import type {
   LanguageCode,
   SessionView,
 } from "./types";
+import {
+  speakCaption,
+  startAudioRecording,
+  stopSpeaking,
+  type RecordingHandle,
+  type VoiceState,
+} from "./voice";
 
 const LANGUAGES: Array<{ code: LanguageCode; label: string }> = [
   { code: "en", label: "English" },
@@ -96,6 +104,18 @@ export function App() {
   const [busy, setBusy] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [explanations, setExplanations] = useState<Record<string, ExplanationItem>>({});
+  const [voiceState, setVoiceState] = useState<VoiceState>("idle");
+  const [audioLevel, setAudioLevel] = useState<number>(0);
+  const [ttsMuted, setTtsMuted] = useState<boolean>(false);
+  const [lastCaption, setLastCaption] = useState<string>("");
+  const recordingRef = useRef<RecordingHandle | null>(null);
+
+  useEffect(() => {
+    return () => {
+      recordingRef.current?.cancel();
+      stopSpeaking();
+    };
+  }, []);
 
   useEffect(() => {
     getHealth()
@@ -115,6 +135,56 @@ export function App() {
     }
   }
 
+  function announceAssistant(view: SessionView, slow = false) {
+    const lastAssistant = [...view.messages].reverse().find((m) => m.role === "assistant");
+    if (!lastAssistant) return;
+    setLastCaption(lastAssistant.text);
+    if (!ttsMuted) {
+      speakCaption(
+        lastAssistant.text,
+        language,
+        slow,
+        () => setVoiceState("speaking"),
+        () => setVoiceState("idle")
+      );
+    }
+  }
+
+  async function handleToggleRecord() {
+    if (!session) return;
+    setError(null);
+    if (voiceState === "listening" && recordingRef.current) {
+      setVoiceState("processing");
+      setBusy(true);
+      try {
+        const blob = await recordingRef.current.stop();
+        recordingRef.current = null;
+        const updated = await submitVoice(session.session_id, blob, language);
+        setSession(updated);
+        if (updated.last_diff.length > 0) setExplanations({});
+        await refreshAudit(updated.session_id);
+        setVoiceState("idle");
+        announceAssistant(updated);
+      } catch (err) {
+        setVoiceState("idle");
+        setError(err instanceof Error ? err.message : "Could not process audio");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    try {
+      stopSpeaking();
+      const handle = await startAudioRecording(setAudioLevel);
+      recordingRef.current = handle;
+      setVoiceState("listening");
+    } catch (err) {
+      setVoiceState("idle");
+      setError(err instanceof Error ? err.message : "Could not access microphone");
+    }
+  }
+
   async function handleStartSession() {
     setBusy(true);
     setError(null);
@@ -125,6 +195,7 @@ export function App() {
       setRulesVersion(created.rules_version);
       setRightTab("result");
       await refreshAudit(created.session_id);
+      announceAssistant(created);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start session");
     } finally {
@@ -145,6 +216,7 @@ export function App() {
       }
       setInputText("");
       await refreshAudit(updated.session_id);
+      announceAssistant(updated);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit message");
     } finally {
@@ -321,15 +393,7 @@ export function App() {
                 onClick={handleStartSession}
                 className="min-h-[48px] rounded border border-primary bg-primary px-6 py-3 text-base font-semibold text-white disabled:opacity-60"
               >
-                {busy ? "Starting..." : "Start (Type instead)"}
-              </button>
-              <button
-                type="button"
-                disabled
-                title="Live voice intake arrives in Phase 4"
-                className="min-h-[48px] rounded border border-line bg-surface px-5 py-3 text-base font-medium text-muted"
-              >
-                Speak (Phase 4)
+                {busy ? "Starting..." : "Start session (Voice & Text)"}
               </button>
             </div>
 
@@ -457,6 +521,73 @@ export function App() {
                   </div>
                 </div>
               )}
+
+              <div className="space-y-2 rounded border border-line bg-surface p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={busy && voiceState !== "listening"}
+                      onClick={handleToggleRecord}
+                      aria-pressed={voiceState === "listening"}
+                      className={`min-h-[44px] rounded border px-4 text-sm font-semibold ${
+                        voiceState === "listening"
+                          ? "border-unresolved bg-unresolved text-white"
+                          : "border-primary bg-primary text-white"
+                      } disabled:opacity-60`}
+                    >
+                      {voiceState === "listening" ? "Stop & Send" : "Speak"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!ttsMuted) stopSpeaking();
+                        setTtsMuted((m) => !m);
+                      }}
+                      aria-pressed={ttsMuted}
+                      className="min-h-[44px] rounded border border-ink bg-bg px-3 text-xs font-medium text-ink"
+                    >
+                      {ttsMuted ? "Unmute" : "Mute"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!lastCaption}
+                      onClick={() => announceAssistant(session, false)}
+                      className="min-h-[44px] rounded border border-line bg-bg px-3 text-xs text-ink disabled:opacity-50"
+                    >
+                      Repeat
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!lastCaption}
+                      onClick={() => announceAssistant(session, true)}
+                      className="min-h-[44px] rounded border border-line bg-bg px-3 text-xs text-ink disabled:opacity-50"
+                    >
+                      Slower
+                    </button>
+                  </div>
+                  <span
+                    aria-live="polite"
+                    className="text-xs font-medium uppercase tracking-wide text-muted"
+                  >
+                    State: {voiceState}
+                  </span>
+                </div>
+                {/* Waveform-free audio level meter (Section 5.2) */}
+                <div
+                  role="meter"
+                  aria-label="Microphone level"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(audioLevel * 100)}
+                  className="h-2 w-full overflow-hidden rounded border border-line bg-bg"
+                >
+                  <div
+                    className="h-full bg-ink"
+                    style={{ width: `${Math.round(audioLevel * 100)}%` }}
+                  />
+                </div>
+              </div>
 
               <form onSubmit={handleSendText} className="space-y-2">
                 <label htmlFor="utterance-input" className="sr-only">

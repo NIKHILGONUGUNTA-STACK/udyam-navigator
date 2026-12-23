@@ -106,6 +106,8 @@ class AsrResponse(BaseModel):
     transcript: str
     language: str
     confidence: float = Field(ge=0.0, le=1.0)
+    low_confidence: bool = False
+    vocab_boost_applied: bool = False
     provider: str
     latency_ms: float = 0.0
 
@@ -113,14 +115,17 @@ class AsrResponse(BaseModel):
 class TtsRequest(BaseModel):
     text: str
     language: str = "en"
+    slow: bool = False
 
 
 class TtsResponse(BaseModel):
     provider: str
     audio_base64: str | None = None
     mime_type: str | None = None
+    speech_rate: float = 1.0
     fallback_browser_tts: bool = True
     caption: str
+    latency_ms: float = 0.0
 
 
 class DocumentExtractResponse(BaseModel):

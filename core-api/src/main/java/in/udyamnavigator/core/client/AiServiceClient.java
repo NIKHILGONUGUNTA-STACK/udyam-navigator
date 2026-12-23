@@ -26,6 +26,25 @@ public interface AiServiceClient {
             List<PassageDto> passages
     );
 
+    AsrOutcome transcribeAudio(
+            byte[] audioBytes,
+            String filename,
+            String contentType,
+            String languageHint
+    );
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    record AsrOutcome(
+            String transcript,
+            String language,
+            double confidence,
+            boolean lowConfidence,
+            boolean vocabBoostApplied,
+            String provider,
+            double latencyMs,
+            boolean serviceUnavailable
+    ) {}
+
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     record PassageDto(
             String id,

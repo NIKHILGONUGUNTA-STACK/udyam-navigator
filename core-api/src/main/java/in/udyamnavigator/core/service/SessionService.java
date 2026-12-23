@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.udyamnavigator.core.api.ApiModels.*;
 import in.udyamnavigator.core.client.AiServiceClient;
+import in.udyamnavigator.core.client.AiServiceClient.AsrOutcome;
 import in.udyamnavigator.core.client.AiServiceClient.CitationDto;
 import in.udyamnavigator.core.client.AiServiceClient.ExplainOutcome;
 import in.udyamnavigator.core.client.AiServiceClient.ExtractOutcome;
@@ -27,8 +28,10 @@ import in.udyamnavigator.core.rules.RulesModels.RequiredFactSpec;
 import in.udyamnavigator.core.util.IdentifierMasker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -50,6 +53,8 @@ public class SessionService {
     private final QuestionBankService questionBank;
     private final AiServiceClient aiClient;
     private final ObjectMapper objectMapper;
+    private final double asrMinConfidence;
+    private final long maxAudioBytes;
 
     public SessionService(
             SessionRepository sessionRepo,
@@ -59,7 +64,9 @@ public class SessionService {
             RulesEngine rulesEngine,
             QuestionBankService questionBank,
             AiServiceClient aiClient,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            @Value("${udyam.asr-min-confidence:0.70}") double asrMinConfidence,
+            @Value("${udyam.max-audio-bytes:10485760}") long maxAudioBytes
     ) {
         this.sessionRepo = sessionRepo;
         this.factRepo = factRepo;
@@ -69,6 +76,8 @@ public class SessionService {
         this.questionBank = questionBank;
         this.aiClient = aiClient;
         this.objectMapper = objectMapper;
+        this.asrMinConfidence = asrMinConfidence;
+        this.maxAudioBytes = maxAudioBytes;
     }
 
     @Transactional
@@ -123,6 +132,16 @@ public class SessionService {
         Map<String, FactValue> facts = loadFacts(sessionId);
         Map<String, Object> flags = fromJson(session.getFlagsJson(), MAP_TYPE, new LinkedHashMap<>());
         EvaluationResult previousEval = loadEvaluation(session, facts, flags);
+
+        // 0. Low-confidence voice retry tracking (Section 6.5 & 8 -> ESC-LOW-ASR at >= 2 failures).
+        if ("voice".equals(source) && req.asrConfidence() != null) {
+            if (req.asrConfidence() < asrMinConfidence) {
+                return handleLowAsrFailure(session, facts, flags, previousEval, lang,
+                        "Low speech recognition confidence (" + Math.round(req.asrConfidence() * 100) + "%).",
+                        false, now);
+            }
+            flags.remove("low_asr_failures");
+        }
 
         // 1. Scope & approval guard (T11, T12).
         GuardOutcome guard = aiClient.checkGuard(req.text(), lang);
@@ -206,6 +225,68 @@ public class SessionService {
         String eventType = conflictDetected ? "CONFLICT_DETECTED" : "UTTERANCE_PROCESSED";
         appendAudit(sessionId, now, eventType, facts, eval, diff);
 
+        return buildView(session, facts, flags, eval, diff, null, aiUnavailable);
+    }
+
+    @Transactional
+    public SessionViewDto submitVoice(UUID sessionId, MultipartFile audio, String language) {
+        if (audio == null || audio.isEmpty()) {
+            throw new IllegalArgumentException("Audio file is required and must not be empty.");
+        }
+        if (audio.getSize() > maxAudioBytes) {
+            throw new IllegalArgumentException("Audio file exceeds max allowed size of " + maxAudioBytes + " bytes.");
+        }
+        Instant now = Instant.now();
+        SessionEntity session = requireSession(sessionId);
+        String lang = (language == null || language.isBlank()) ? session.getLanguage() : language.trim().toLowerCase();
+        session.setLanguage(lang);
+
+        byte[] bytes;
+        try {
+            bytes = audio.getBytes();
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Could not read uploaded audio file.");
+        }
+
+        AsrOutcome asr = aiClient.transcribeAudio(bytes, audio.getOriginalFilename(), audio.getContentType(), lang);
+        if (asr.serviceUnavailable() || asr.transcript() == null || asr.transcript().isBlank()) {
+            Map<String, FactValue> facts = loadFacts(sessionId);
+            Map<String, Object> flags = fromJson(session.getFlagsJson(), MAP_TYPE, new LinkedHashMap<>());
+            EvaluationResult prevEval = loadEvaluation(session, facts, flags);
+            String reason = asr.serviceUnavailable()
+                    ? "Speech-to-text service is unavailable."
+                    : "Could not hear clear speech (provider=" + asr.provider() + ").";
+            appendMessage(sessionId, "user", "[voice clip — no transcript available]", lang, "voice", Map.of(), now);
+            return handleLowAsrFailure(session, facts, flags, prevEval, lang, reason, asr.serviceUnavailable(), now);
+        }
+
+        return submitUtterance(sessionId, new UtteranceRequest(asr.transcript(), asr.language(), "voice", asr.confidence()));
+    }
+
+    private SessionViewDto handleLowAsrFailure(
+            SessionEntity session,
+            Map<String, FactValue> facts,
+            Map<String, Object> flags,
+            EvaluationResult previousEval,
+            String lang,
+            String reason,
+            boolean aiUnavailable,
+            Instant now
+    ) {
+        int failures = toInt(flags.get("low_asr_failures")) + 1;
+        flags.put("low_asr_failures", failures);
+        session.setFlagsJson(toJson(flags));
+        EvaluationResult eval = rulesEngine.evaluate(facts, flags);
+        List<StatusChangeDto> diff = computeDiff(previousEval, eval);
+        session.setLastEvaluationJson(toJson(eval));
+        session.setUpdatedAt(now);
+        sessionRepo.save(session);
+
+        String reply = failures >= 2
+                ? reason + " After two retries, please type your answer directly or ask a human helper (CSC/family member)."
+                : reason + " Please repeat clearly, or switch to Type instead.";
+        appendMessage(session.getId(), "assistant", reply, lang, "system", Map.of("low_asr_failures", failures), now.plusMillis(1));
+        appendAudit(session.getId(), now, "LOW_ASR_CONFIDENCE", facts, eval, diff);
         return buildView(session, facts, flags, eval, diff, null, aiUnavailable);
     }
 
