@@ -1,11 +1,15 @@
 package in.udyamnavigator.core.api;
 
 import in.udyamnavigator.core.api.ApiModels.*;
+import in.udyamnavigator.core.api.OutputModels.*;
 import in.udyamnavigator.core.rules.RulesModels.EvaluationResult;
+import in.udyamnavigator.core.service.OutputService;
 import in.udyamnavigator.core.service.SessionService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,9 +20,11 @@ import java.util.UUID;
 @RequestMapping("/api")
 public class SessionController {
     private final SessionService sessionService;
+    private final OutputService outputService;
 
-    public SessionController(SessionService sessionService) {
+    public SessionController(SessionService sessionService, OutputService outputService) {
         this.sessionService = sessionService;
+        this.outputService = outputService;
     }
 
     @PostMapping("/sessions")
@@ -74,6 +80,31 @@ public class SessionController {
             @Valid @RequestBody(required = false) ExplainSessionRequest req
     ) {
         return sessionService.explainRequirements(id, req);
+    }
+
+    @GetMapping("/sessions/{id}/checklist")
+    public ChecklistResponseDto getChecklist(@PathVariable UUID id) {
+        return outputService.getChecklist(id);
+    }
+
+    @PostMapping("/sessions/{id}/draft")
+    public DraftOrEscalationDto generateDraft(@PathVariable UUID id) {
+        return outputService.generateDraftOrEscalation(id);
+    }
+
+    @GetMapping(value = {"/sessions/{id}/pack", "/sessions/{id}/pack.json"}, produces = MediaType.APPLICATION_JSON_VALUE)
+    public DecisionPackDto getPackJson(@PathVariable UUID id) {
+        return outputService.buildDecisionPack(id);
+    }
+
+    @GetMapping(value = "/sessions/{id}/pack.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> getPackPdf(@PathVariable UUID id) {
+        byte[] pdf = outputService.renderDecisionPackPdf(id);
+        String filename = "udyam-decision-pack-" + id.toString().substring(0, 8) + ".pdf";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @PostMapping("/profiles/import")

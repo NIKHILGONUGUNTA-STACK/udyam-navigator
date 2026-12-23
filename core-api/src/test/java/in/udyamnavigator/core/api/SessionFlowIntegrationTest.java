@@ -161,6 +161,12 @@ class SessionFlowIntegrationTest {
     private ObjectMapper objectMapper;
 
     private String importStandardMicro(long investmentInr, long turnoverInr) throws Exception {
+        return importProfileWithExpectation(investmentInr, turnoverInr, "A", "MICRO");
+    }
+
+    private String importProfileWithExpectation(
+            long investmentInr, long turnoverInr, String expectedPathway, String expectedCategory
+    ) throws Exception {
         String body = """
                 {
                   "language": "te-en",
@@ -182,8 +188,8 @@ class SessionFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.evaluation.pathway").value("A"))
-                .andExpect(jsonPath("$.evaluation.category").value("MICRO"))
+                .andExpect(jsonPath("$.evaluation.pathway").value(expectedPathway))
+                .andExpect(jsonPath("$.evaluation.category").value(expectedCategory))
                 .andReturn();
         return objectMapper.readTree(res.getResponse().getContentAsString()).get("session_id").asText();
     }
@@ -346,5 +352,53 @@ class SessionFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.flags.low_asr_failures").doesNotExist())
                 .andExpect(jsonPath("$.facts.turnover_inr.source").value("voice"));
+    }
+
+    @Test
+    void phase5_checklistDraftEscalationAndDecisionPackJsonAndPdf() throws Exception {
+        // Happy path: complete Pathway A micro enterprise -> MOCK_DRAFT + 10-section JSON & real PDF
+        String okSession = importStandardMicro(10_000_000L, 80_000_000L);
+
+        mockMvc.perform(get("/api/sessions/" + okSession + "/checklist"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pathway").value("A"))
+                .andExpect(jsonPath("$.missing_count").value(0))
+                .andExpect(jsonPath("$.present_count").value(greaterThanOrEqualTo(4)));
+
+        mockMvc.perform(post("/api/sessions/" + okSession + "/draft"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("MOCK_DRAFT"))
+                .andExpect(jsonPath("$.workflow_state").value("DRAFTED"))
+                .andExpect(jsonPath("$.watermark").value(containsString("MOCK, NOT FILED")));
+
+        mockMvc.perform(get("/api/sessions/" + okSession + "/pack.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cover.watermark").value(containsString("NOT AN APPROVAL")))
+                .andExpect(jsonPath("$.confirmed_facts.turnover_inr.value").value(80_000_000))
+                .andExpect(jsonPath("$.determination.pathway").value("A"))
+                .andExpect(jsonPath("$.requirements", not(empty())))
+                .andExpect(jsonPath("$.checklist.items", not(empty())))
+                .andExpect(jsonPath("$.draft_or_escalation.kind").value("MOCK_DRAFT"))
+                .andExpect(jsonPath("$.audit_summary.total_events").value(greaterThanOrEqualTo(2)))
+                .andExpect(jsonPath("$.disclaimer").value(containsString("does not file applications")));
+
+        byte[] pdfBytes = mockMvc.perform(get("/api/sessions/" + okSession + "/pack.pdf"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string("Content-Disposition", containsString("udyam-decision-pack-")))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        String pdfHeader = new String(pdfBytes, 0, Math.min(5, pdfBytes.length), java.nio.charset.StandardCharsets.US_ASCII);
+        org.junit.jupiter.api.Assertions.assertEquals("%PDF-", pdfHeader);
+        org.junit.jupiter.api.Assertions.assertTrue(pdfBytes.length > 1000, "PDF looks unexpectedly tiny");
+
+        // Escalation path: Pathway E (600 cr turnover) -> ESCALATION_NOTE, never MOCK_DRAFT
+        String overSession = importProfileWithExpectation(10_000_000L, 6_000_000_000L, "E", "ABOVE_MEDIUM");
+        mockMvc.perform(post("/api/sessions/" + overSession + "/draft"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("ESCALATION_NOTE"))
+                .andExpect(jsonPath("$.workflow_state").value("ESCALATED"))
+                .andExpect(jsonPath("$.escalations[?(@.code=='ESC-OUTSIDE-MSME')]").exists());
     }
 }
