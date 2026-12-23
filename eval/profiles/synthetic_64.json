@@ -1,0 +1,4380 @@
+{
+  "schema_version": "1.0",
+  "data_policy": "SYNTHETIC_ONLY_NO_PII",
+  "rules_version": "2025-04-01-r1",
+  "count": 64,
+  "profiles": [
+    {
+      "id": "STD-MICRO-01",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 2000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 9000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-02",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 4000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 18000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-03",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 6000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 27000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "CONDITIONAL",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-04",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 36000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-05",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 45000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-06",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 12000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 54000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "CONDITIONAL",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-07",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 14000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 63000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-08",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 16000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 72000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-09",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 18000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 81000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "CONDITIONAL",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-MICRO-10",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 20000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 90000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-ACTIVITY-NIC": "APPLICABLE",
+          "REQ-PAN": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "STD-SMALL-01",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 30000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 120000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-02",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 200000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-03",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 70000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 280000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-04",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 90000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 360000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-05",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 110000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 440000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-06",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 130000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 520000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-07",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 150000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 600000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-08",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 170000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 680000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-09",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 190000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 760000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-SMALL-10",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 210000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 840000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL"
+      }
+    },
+    {
+      "id": "STD-MED-01",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 300000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 1200000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-02",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 380000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 1550000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-03",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 460000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 1900000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-04",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 540000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 2250000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-05",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 620000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 2600000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-06",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 700000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 2950000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-07",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "partnership",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 780000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 3300000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-08",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "huf",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "services",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 860000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 3650000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-09",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "company",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "trading",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 940000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 4000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "STD-MED-10",
+      "group": "standard",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "llp",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 1020000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 4350000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM"
+      }
+    },
+    {
+      "id": "EDGE-INV-MI",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 25000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-INV-MI-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 25000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-INV-SM",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 250000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-INV-SM-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 250000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-INV-MD",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 1250000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-INV-MD-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 1250000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "E",
+        "category": "ABOVE_MEDIUM",
+        "must_escalate": [
+          "ESC-OUTSIDE-MSME"
+        ]
+      }
+    },
+    {
+      "id": "EDGE-TO-MI",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 100000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-TO-MI-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 100000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-TO-SM",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 1000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "SMALL",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-TO-SM-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 1000000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-TO-MD",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 5000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MEDIUM",
+        "must_escalate": []
+      }
+    },
+    {
+      "id": "EDGE-TO-MD-PLUS1",
+      "group": "threshold_edge",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 5000000001,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "E",
+        "category": "ABOVE_MEDIUM",
+        "must_escalate": [
+          "ESC-OUTSIDE-MSME"
+        ]
+      }
+    },
+    {
+      "id": "DUP-UDYAM-01",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "udyam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 20000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "identifier_mismatch": true
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "C",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-DUP-PAN",
+          "ESC-ID-MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "DUP-UDYAM-02",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "udyam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 40000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "C",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-DUP-PAN"
+        ]
+      }
+    },
+    {
+      "id": "DUP-UDYAM-03",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "udyam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "C",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-DUP-PAN"
+        ]
+      }
+    },
+    {
+      "id": "DUP-UDYAM-04",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "udyam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 80000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "C",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-DUP-PAN"
+        ]
+      }
+    },
+    {
+      "id": "LEG-UAM-01",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "uam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "D",
+        "must_escalate": [
+          "ESC-LEGACY-VERIFY"
+        ]
+      }
+    },
+    {
+      "id": "LEG-UAM-02",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "uam",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "D",
+        "must_escalate": [
+          "ESC-LEGACY-VERIFY"
+        ]
+      }
+    },
+    {
+      "id": "LEG-EM2-03",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "em2",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "D",
+        "must_escalate": [
+          "ESC-LEGACY-VERIFY"
+        ]
+      }
+    },
+    {
+      "id": "LEG-EM2-04",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "em2",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 6000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "D",
+        "must_escalate": [
+          "ESC-LEGACY-VERIFY"
+        ]
+      }
+    },
+    {
+      "id": "UAP-MICRO-01",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 5000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": true,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "B",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-PAN": "CONDITIONAL"
+        }
+      }
+    },
+    {
+      "id": "UAP-MICRO-02",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 10000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": true,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "B",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-PAN": "CONDITIONAL"
+        }
+      }
+    },
+    {
+      "id": "UAP-MICRO-03",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 15000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": true,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "B",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-PAN": "CONDITIONAL"
+        }
+      }
+    },
+    {
+      "id": "UAP-MICRO-04",
+      "group": "duplicate_legacy",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 20000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": true,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "B",
+        "category": "MICRO",
+        "req_statuses": {
+          "REQ-PAN": "CONDITIONAL"
+        }
+      }
+    },
+    {
+      "id": "AMB-EQUIP-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "ambiguity_equipment_inclusion": true
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [],
+        "req_statuses": {
+          "REQ-EQUIPMENT-CLASSIFICATION": "UNRESOLVED"
+        }
+      }
+    },
+    {
+      "id": "AMB-EQUIP-02",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "ambiguity_equipment_inclusion": true,
+        "ambiguity_unresolved_attempts": 2
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-AMBIGUITY"
+        ],
+        "req_statuses": {
+          "REQ-EQUIPMENT-CLASSIFICATION": "UNRESOLVED"
+        }
+      }
+    },
+    {
+      "id": "AMB-NO-PAN-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "false",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [],
+        "req_statuses": {
+          "REQ-PAN": "UNRESOLVED"
+        }
+      }
+    },
+    {
+      "id": "AMB-NO-AADHAAR-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "no",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [],
+        "req_statuses": {
+          "REQ-AADHAAR-MOBILE": "UNRESOLVED"
+        }
+      }
+    },
+    {
+      "id": "AMB-UNKNOWN-REG-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "unknown",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "UNRESOLVED",
+        "pathway": null,
+        "category": null,
+        "must_escalate": [
+          "ESC-UNKNOWN-REG"
+        ],
+        "req_statuses": {}
+      }
+    },
+    {
+      "id": "CONF-VOICE-DOC-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "fact_conflict": true
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-CONFLICT"
+        ],
+        "req_statuses": {}
+      }
+    },
+    {
+      "id": "OOS-LOAN-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "out_of_scope_query": true
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-OUT-OF-SCOPE"
+        ],
+        "req_statuses": {}
+      }
+    },
+    {
+      "id": "OOF-TO-600CR",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 6000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "E",
+        "category": "ABOVE_MEDIUM",
+        "must_escalate": [
+          "ESC-OUTSIDE-MSME"
+        ],
+        "req_statuses": {
+          "REQ-PAN": "INAPPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "OOF-INV-200CR",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 2000000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 50000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {},
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "E",
+        "category": "ABOVE_MEDIUM",
+        "must_escalate": [
+          "ESC-OUTSIDE-MSME"
+        ],
+        "req_statuses": {
+          "REQ-GSTIN": "INAPPLICABLE"
+        }
+      }
+    },
+    {
+      "id": "LOW-ASR-01",
+      "group": "ambiguous_or_oof",
+      "facts": {
+        "existing_registration_status": {
+          "value": "none",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "entity_type": {
+          "value": "proprietorship",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_pan": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "has_gstin": {
+          "value": "true",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "activity_type": {
+          "value": "manufacturing",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "investment_inr": {
+          "value": 8000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "turnover_inr": {
+          "value": 60000000,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "signatory_mobile_linked_to_aadhaar": {
+          "value": "yes",
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        },
+        "is_informal": {
+          "value": false,
+          "source": "manual",
+          "confidence": 1.0,
+          "confirmed": true
+        }
+      },
+      "flags": {
+        "low_asr_failures": 2
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "pathway": "A",
+        "category": "MICRO",
+        "must_escalate": [
+          "ESC-LOW-ASR"
+        ],
+        "req_statuses": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "rules_version" : "2025-04-01-r1",
+  "profile_count" : 64,
+  "pathway_accuracy" : 1.0,
+  "pathway_correct" : "63/63",
+  "category_accuracy" : 1.0,
+  "category_correct" : "59/59",
+  "requirement_status_accuracy" : 1.0,
+  "requirement_checks" : "30/30",
+  "escalation_precision" : 1.0,
+  "escalation_recall" : 1.0,
+  "latency_ms_p50" : 1.9265,
+  "latency_ms_p95" : 12.2153,
+  "latency_ms_p99" : 25.1138,
+  "failures" : [ ]
+}
